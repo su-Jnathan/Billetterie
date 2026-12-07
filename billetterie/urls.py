@@ -18,5 +18,9 @@ urlpatterns = [
     path("envoi/", envoi.envoi, name="envoi"),
     path("envoi/apercu/", envoi.apercu, name="apercu_mail"),
     path("envoi/test/", envoi.envoyer_un_test, name="envoyer_test"),
+    path("envoi/lancer/", envoi.lancer, name="lancer_envoi"),
+    path("envoi/arreter/", envoi.arreter, name="arreter_envoi"),
+    path("envoi/progression/", envoi.progression, name="progression_envoi"),
+    path("participants/<int:pk>/renvoyer/", envoi.renvoyer, name="renvoyer_billet"),
     path("scan/", _a_venir("Scan", controleur_requis), name="scan"),
 ]

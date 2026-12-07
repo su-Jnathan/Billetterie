@@ -1,4 +1,5 @@
 {% extends "billetterie/base.html" %}
+{% load static %}
 {% block titre %}Envoi des billets – Billetterie QR{% endblock %}
 {% block contenu %}
 <h1>Envoi des billets</h1>
@@ -10,7 +11,12 @@
   <p class="message warning">{{ avertissement }}</p>
 {% endfor %}
 
-{% block envoi_serie %}{% endblock %}
+<div class="compteurs">
+  <div class="compteur"><div class="valeur" id="nb-a-envoyer">{{ etat.a_envoyer }}</div><div class="libelle">à envoyer</div></div>
+  <div class="compteur"><div class="valeur" id="nb-envoyes">{{ etat.envoyes }}</div><div class="libelle">envoyés</div></div>
+  <div class="compteur"><div class="valeur" id="nb-rejetes">{{ etat.rejetes }}</div><div class="libelle">rejetés</div></div>
+  <div class="compteur"><div class="valeur" id="nb-quota">{{ etat.quota_restant }}</div><div class="libelle">envois Gmail restants (24 h, limite {{ etat.limite }})</div></div>
+</div>
 
 <section class="carte">
   <h2>1. Vérifier le mail</h2>
@@ -27,4 +33,24 @@
     <button type="submit" class="bouton">Envoyer un test</button>
   </form>
 </section>
+
+<section class="carte" id="envoi-serie" data-url="{% url 'progression_envoi' %}" data-en-cours="{{ etat.en_cours|yesno:'1,0' }}">
+  <h2>3. Envoyer les billets</h2>
+  <p>Envoie un billet à chaque participant « à envoyer ». Les billets déjà envoyés ne repartent jamais.
+     Pause de {{ conf.PAUSE_ENTRE_MAILS|floatformat:"0" }} s entre deux mails.</p>
+  <div class="progression"><div id="barre" style="width: {{ etat.pourcentage }}%"></div></div>
+  <p id="etat-message">{% if etat.message %}{{ etat.message }}{% else %}Aucun envoi lancé.{% endif %}</p>
+  <p class="aide" id="etat-detail">{% if etat.total %}{{ etat.envoyes }} / {{ etat.total }} envoyé(s){% if etat.echecs %}, {{ etat.echecs }} échec(s){% endif %}{% endif %}</p>
+  <div class="actions">
+    <form method="post" action="{% url 'lancer_envoi' %}">
+      {% csrf_token %}
+      <button type="submit" class="bouton principal" id="bouton-lancer" {% if etat.en_cours or not etat.a_envoyer %}disabled{% endif %}>Envoyer les billets</button>
+    </form>
+    <form method="post" action="{% url 'arreter_envoi' %}">
+      {% csrf_token %}
+      <button type="submit" class="bouton" id="bouton-arreter" {% if not etat.en_cours %}hidden{% endif %}>Arrêter l'envoi</button>
+    </form>
+  </div>
+</section>
 {% endblock %}
+{% block scripts %}<script src="{% static 'billetterie/js/progression.js' %}"></script>{% endblock %}

@@ -2,13 +2,16 @@
 from django import forms
 from django.conf import settings
 from django.contrib import messages
-from django.http import HttpResponse
-from django.shortcuts import redirect, render
+from django.db.models import Count, Q
+from django.http import HttpResponse, JsonResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 from django.views.decorators.http import require_POST
+from django_q.tasks import async_task
 
-from ..models import EtatEnvoi
+from ..models import EtatEnvoi, Participant
 from ..permissions import gerant_requis
-from ..services.envoi import ErreurEnvoi, envoyer_test
+from ..services import envoi as service
 from ..services.mails import apercu_html, verifier_modele
 
 
@@ -20,16 +23,78 @@ def _adresse_gerant(user):
     return user.email or settings.EMAIL_HOST_USER
 
 
+def etat_json():
+    etat = EtatEnvoi.charger()
+    S = Participant.StatutMail
+    stats = Participant.objects.aggregate(
+        a_envoyer=Count("pk", filter=Q(statut_mail=S.A_ENVOYER)),
+        envoyes=Count("pk", filter=Q(statut_mail=S.ENVOYE)),
+        rejetes=Count("pk", filter=Q(statut_mail=S.REJETE)),
+    )
+    return {
+        "en_cours": etat.en_cours,
+        "total": etat.total,
+        "envoyes": etat.envoyes,
+        "echecs": etat.echecs,
+        "pourcentage": etat.pourcentage,
+        "message": etat.message,
+        "reprise_auto": etat.reprise_auto,
+        "quota_restant": service.quota_restant(),
+        "limite": settings.BILLETTERIE["LIMITE_MAILS_JOUR"],
+        "maj": timezone.localtime(etat.mis_a_jour_le).strftime("%H:%M:%S") if etat.mis_a_jour_le else "",
+        **stats,
+    }
+
+
 @gerant_requis
 def envoi(request):
     contexte = {
         "form_test": FormulaireTest(initial={"adresse": _adresse_gerant(request.user)}),
         "avertissements": verifier_modele(),
-        "etat": EtatEnvoi.charger(),
+        "etat": etat_json(),
         "conf": settings.BILLETTERIE,
         "gmail_configure": bool(settings.EMAIL_HOST_USER and settings.EMAIL_HOST_PASSWORD),
     }
     return render(request, "billetterie/envoi.html", contexte)
+
+
+@gerant_requis
+def progression(request):
+    return JsonResponse(etat_json())
+
+
+@gerant_requis
+@require_POST
+def lancer(request):
+    pret, message = service.preparer_envoi()
+    if pret:
+        async_task("billetterie.tasks.envoyer_billets_en_attente", task_name="Envoi des billets")
+        messages.success(request, message + " Vous pouvez continuer à utiliser le site pendant l'envoi.")
+    else:
+        messages.warning(request, message)
+    return redirect("envoi")
+
+
+@gerant_requis
+@require_POST
+def arreter(request):
+    service.demander_arret()
+    messages.info(request, "Arrêt demandé : l'envoi s'arrête après le mail en cours.")
+    return redirect("envoi")
+
+
+@gerant_requis
+@require_POST
+def renvoyer(request, pk):
+    participant = get_object_or_404(Participant, pk=pk)
+    try:
+        service.renvoyer_billet(participant, request.user)
+    except service.ErreurEnvoi as e:
+        messages.error(request, f"Billet de {participant.nom} non renvoyé : {e}")
+    else:
+        messages.success(request, f"Billet renvoyé à {participant.email} (même code).")
+    suivant = request.POST.get("suivant", "")
+    return redirect(suivant if suivant.startswith("/") and not suivant.startswith("//") else "suivi")
 
 
 @gerant_requis
@@ -49,8 +114,8 @@ def envoyer_un_test(request):
         return redirect("envoi")
     adresse = form.cleaned_data["adresse"]
     try:
-        envoyer_test(adresse, request.user)
-    except ErreurEnvoi as e:
+        service.envoyer_test(adresse, request.user)
+    except service.ErreurEnvoi as e:
         messages.error(request, str(e))
     else:
         messages.success(

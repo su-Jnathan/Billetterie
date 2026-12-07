@@ -170,15 +170,18 @@ def journaliser(action, **champs):
 
 
 class EtatEnvoi(models.Model):
-    """Ligne unique (pk=1) : progression de l'envoi en série et quota Gmail du jour."""
+    """Ligne unique (pk=1) : progression de l'envoi en série et arrêt sur limite Gmail.
+
+    Le quota est calculé sur 24 h glissantes à partir du Journal (comme le fait Gmail).
+    """
 
     en_cours = models.BooleanField(default=False)
+    arret_demande = models.BooleanField(default=False)
     total = models.PositiveIntegerField(default=0)
     envoyes = models.PositiveIntegerField(default=0)
     echecs = models.PositiveIntegerField(default=0)
-    jour = models.DateField(null=True, blank=True)
-    envoyes_jour = models.PositiveIntegerField(default=0)
-    quota_atteint_le = models.DateField(null=True, blank=True)
+    quota_atteint_le = models.DateTimeField(null=True, blank=True)
+    reprise_auto = models.BooleanField(default=False)
     message = models.CharField(max_length=500, blank=True)
     demarre_le = models.DateTimeField(null=True, blank=True)
     mis_a_jour_le = models.DateTimeField(auto_now=True)
@@ -195,5 +198,6 @@ class EtatEnvoi(models.Model):
         etat, _ = cls.objects.get_or_create(pk=1)
         return etat
 
-    def envoyes_aujourdhui(self):
-        return self.envoyes_jour if self.jour == timezone.localdate() else 0
+    @property
+    def pourcentage(self):
+        return round(100 * self.envoyes / self.total) if self.total else 0

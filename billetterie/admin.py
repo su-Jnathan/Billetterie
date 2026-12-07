@@ -52,7 +52,7 @@ class JournalAdmin(admin.ModelAdmin):
 
 @admin.register(EtatEnvoi)
 class EtatEnvoiAdmin(admin.ModelAdmin):
-    list_display = ("__str__", "en_cours", "envoyes", "total", "jour", "envoyes_jour", "quota_atteint_le")
+    list_display = ("__str__", "en_cours", "envoyes", "total", "echecs", "quota_atteint_le", "reprise_auto")
 
     def has_add_permission(self, request):
         return False
