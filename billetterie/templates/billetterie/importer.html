@@ -1,0 +1,42 @@
+{% extends "billetterie/base.html" %}
+{% block titre %}Importer – Billetterie QR{% endblock %}
+{% block contenu %}
+<h1>Importer les participants</h1>
+
+<section class="carte">
+  <p>Le fichier doit contenir deux colonnes titrées <strong>Nom</strong> et <strong>Email</strong>
+     (majuscules et espaces sans importance).
+     <a href="{% url 'modele_import' %}">Télécharger le modèle Excel vide</a>.</p>
+  <p class="aide">Vous pouvez réimporter le même fichier après y avoir ajouté des lignes :
+     les participants déjà présents sont ignorés et gardent leur billet.</p>
+
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.fichier.errors }}
+    <input type="file" name="fichier" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required>
+    <div><button type="submit" class="bouton principal">Importer</button></div>
+  </form>
+  <p class="aide">La vérification des domaines interroge Internet : comptez quelques secondes par centaine d'adresses.</p>
+</section>
+
+{% if derniers %}
+<h2>Derniers imports</h2>
+<div class="tableau">
+<table>
+  <thead><tr><th>Date</th><th>Par</th><th class="num">Ajoutés</th><th class="num">Ignorés</th><th class="num">Rejetés</th><th></th></tr></thead>
+  <tbody>
+  {% for imp in derniers %}
+    <tr>
+      <td>{{ imp.importe_le|date:"d/m/Y H:i" }}</td>
+      <td>{{ imp.importe_par|default:"—" }}</td>
+      <td class="num">{{ imp.ajoutes }}</td>
+      <td class="num">{{ imp.ignores }}</td>
+      <td class="num">{{ imp.rejetes }}</td>
+      <td><a href="{% url 'rapport_import' imp.pk %}">Rapport</a></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+{% endblock %}
