@@ -1,0 +1,38 @@
+{% load static %}<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titre %}Billetterie QR{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'billetterie/css/app.css' %}">
+  {% block head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  {% if user.is_authenticated %}
+  <header class="entete">
+    <a class="marque" href="{% url 'accueil' %}">Billetterie QR</a>
+    <nav>
+      {% if est_gerant %}
+        <a href="{% url 'suivi' %}">Suivi</a>
+        <a href="{% url 'importer' %}">Importer</a>
+        <a href="{% url 'envoi' %}">Envoi</a>
+        <a href="{% url 'admin:index' %}">Admin</a>
+      {% endif %}
+      {% if est_controleur %}<a href="{% url 'scan' %}">Scan</a>{% endif %}
+      <form method="post" action="{% url 'logout' %}" class="deconnexion">
+        {% csrf_token %}<button type="submit">Déconnexion ({{ user.username }})</button>
+      </form>
+    </nav>
+  </header>
+  {% endif %}
+  <main class="{% block main_class %}contenu{% endblock %}">
+    {% if messages %}
+      <ul class="messages">
+        {% for message in messages %}<li class="message {{ message.tags }}">{{ message }}</li>{% endfor %}
+      </ul>
+    {% endif %}
+    {% block contenu %}{% endblock %}
+  </main>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

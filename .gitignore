@@ -1,0 +1,20 @@
+# Secrets
+.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Données locales (jamais dans le dépôt : données personnelles)
+db.sqlite3
+db.sqlite3-*
+media/
+backups/
+staticfiles/
+*.log
+
+# Éditeurs
+.vscode/
+.idea/
