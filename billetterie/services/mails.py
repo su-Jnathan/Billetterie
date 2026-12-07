@@ -2,7 +2,7 @@
 
 Repères disponibles dans le modèle HTML (syntaxe des gabarits Django) :
     {{ nom }}        nom du participant
-    {{ qr_code }}    balise <img> complète du QR code (220 × 220 px)
+    {{ qr_code }}    balise <img> complète du QR code (200 × 200 px)
     {{ qr_code_src }} uniquement la source de l'image (« cid:… »), si le designer
                      préfère écrire sa propre balise <img>
     {{ code }}       code du billet en texte (groupé par 4 : ABCD-EFGH-…)
@@ -30,7 +30,7 @@ from .billets import generer_qr_png, qr_data_uri
 
 DOSSIER_MAIL = Path(__file__).resolve().parent.parent / "templates" / "billetterie" / "mail"
 TAILLE_MAX_HTML = 100 * 1024  # au-delà, Gmail coupe le mail (« Message tronqué »)
-QR_AFFICHE_PX = 220
+QR_AFFICHE_PX = 200  # minimum du cahier des charges ; tient dans le talon du billet paysage (600 px)
 
 _moteur = Engine(autoescape=True)
 

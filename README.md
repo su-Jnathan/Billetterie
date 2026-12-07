@@ -90,7 +90,7 @@ Le designer livre un fichier HTML (et une version texte). Repères à placer :
 | Repère | Remplacé par |
 |---|---|
 | `{{ nom }}` | nom du participant |
-| `{{ qr_code }}` | balise `<img>` complète du QR code (220 × 220 px, intégré au mail) |
+| `{{ qr_code }}` | balise `<img>` complète du QR code (200 × 200 px, intégré au mail) |
 | `{{ qr_code_src }}` | si le designer écrit sa propre balise : `<img src="{{ qr_code_src }}" …>` |
 | `{{ code }}` | code du billet en texte (`ABCD-EFGH-JKMN-PQRS`) |
 | `{{ nom_evenement }}`, `{{ date_evenement }}`, `{{ lieu_evenement }}`, `{{ site_url }}` | réglages du `.env` |
