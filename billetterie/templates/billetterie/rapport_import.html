@@ -1,29 +1,41 @@
 {% extends "billetterie/base.html" %}
-{% block titre %}Rapport d'import – Billetterie QR{% endblock %}
+{% block titre %}Rapport d'import{% endblock %}
 {% block contenu %}
-<h1>Rapport d'import</h1>
-<p class="aide">{{ imp }} · par {{ imp.importe_par|default:"—" }}</p>
+<div class="grille">
+  <aside class="colonne">
+    <section class="carte">
+      <h2>Rapport d'import</h2>
+      <p class="aide">{{ imp }} · par {{ imp.importe_par|default:"—" }}</p>
+      <a class="bouton" href="{% url 'envoi' %}">Passer à l'envoi des billets</a>
+      <a class="bouton alt" href="{% url 'importer' %}">Nouvel import</a>
+    </section>
+  </aside>
 
-<div class="compteurs">
-  <div class="compteur"><div class="valeur">{{ imp.ajoutes }}</div><div class="libelle">participants ajoutés</div></div>
-  <div class="compteur"><div class="valeur">{{ imp.ignores }}</div><div class="libelle">ignorés (doublons)</div></div>
-  <div class="compteur"><div class="valeur">{{ imp.rejetes }}</div><div class="libelle">rejetés</div></div>
-</div>
+  <section>
+    <div class="compteurs">
+      <div class="compteur"><div class="valeur">{{ imp.ajoutes }}</div><div class="libelle">participants ajoutés</div></div>
+      <div class="compteur"><div class="valeur">{{ imp.ignores }}</div><div class="libelle">ignorés (doublons)</div></div>
+      <div class="compteur"><div class="valeur">{{ imp.rejetes }}</div><div class="libelle">rejetés</div></div>
+    </div>
 
-<section class="carte">
-  <h2>Lignes rejetées</h2>
-  {% if lignes_rejet %}
-    <p class="aide">Corrigez ces lignes dans le fichier Excel puis réimportez-le : seules les nouvelles adresses seront ajoutées.</p>
-    <ul>
-      {% for ligne in lignes_rejet %}<li class="rapport-ligne">{{ ligne }}</li>{% endfor %}
-    </ul>
-  {% else %}
-    <p>Aucune ligne rejetée.</p>
-  {% endif %}
-</section>
-
-<div class="actions">
-  <a class="bouton" href="{% url 'importer' %}">Nouvel import</a>
-  <a class="bouton" href="{% url 'envoi' %}">Passer à l'envoi des billets</a>
+    <div class="carte">
+      <h2>Lignes rejetées</h2>
+      {% if rejets %}
+        <p class="aide">Corrigez ces lignes dans le fichier Excel puis réimportez-le : seules les nouvelles adresses seront ajoutées.</p>
+        <div class="tableau">
+          <table>
+            <thead><tr><th class="num">N° de ligne</th><th>Raison</th></tr></thead>
+            <tbody>
+            {% for rejet in rejets %}
+              <tr><td class="num">{{ rejet.ligne }}</td><td>{{ rejet.raison }}</td></tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="vide">Aucune ligne rejetée.</p>
+      {% endif %}
+    </div>
+  </section>
 </div>
 {% endblock %}

@@ -1,76 +1,101 @@
 {% extends "billetterie/base.html" %}
-{% block titre %}Suivi – Billetterie QR{% endblock %}
+{% block titre %}Suivi{% endblock %}
 {% block contenu %}
-<h1>Suivi des participants</h1>
+<div class="grille">
+  <aside class="colonne">
+    <form method="get" class="carte" role="search">
+      <h2>Filtrer</h2>
+      <label for="q">Recherche</label>
+      <input type="search" name="q" id="q" value="{{ q }}" placeholder="Nom ou email">
+      <label for="statut">Statut du mail</label>
+      <select name="statut" id="statut">
+        <option value="">Tous les statuts</option>
+        {% for valeur, libelle in filtres_statut %}<option value="{{ valeur }}" {% if statut == valeur %}selected{% endif %}>{{ libelle }}</option>{% endfor %}
+      </select>
+      <label for="entree">Entrée</label>
+      <select name="entree" id="entree">
+        <option value="">Entrés ou non</option>
+        {% for valeur, libelle in filtres_entree %}<option value="{{ valeur }}" {% if entree == valeur %}selected{% endif %}>{{ libelle }}</option>{% endfor %}
+      </select>
+      <button type="submit">Filtrer</button>
+      {% if q or statut or entree %}<a class="bouton alt" href="{% url 'suivi' %}">Effacer les filtres</a>{% endif %}
+      <a class="bouton alt" href="{% url 'exporter' %}{% if params %}?{{ params }}{% endif %}">Exporter Excel</a>
+      <p class="aide">L'export contient les codes des billets : c'est la liste de secours du jour J.</p>
+    </form>
 
-<div class="compteurs">
-  <div class="compteur"><div class="valeur">{{ compteurs.envoyes }}</div><div class="libelle">billets envoyés</div></div>
-  <div class="compteur"><div class="valeur">{{ compteurs.rejetes }}</div><div class="libelle">rejetés</div></div>
-  <div class="compteur"><div class="valeur">{{ compteurs.entres }}</div><div class="libelle">participants entrés</div></div>
-  <div class="compteur"><div class="valeur">{{ compteurs.a_envoyer }}</div><div class="libelle">à envoyer</div></div>
-  <div class="compteur"><div class="valeur">{{ compteurs.total }}</div><div class="libelle">participants</div></div>
+    <div class="carte">
+      <h2>Statuts</h2>
+      <p><span class="pastille a_envoyer">À envoyer</span> billet pas encore parti</p>
+      <p><span class="pastille envoye">Envoyé</span> parti il y a moins de 24 h</p>
+      <p><span class="pastille recu">Reçu</span> envoyé, sans rebond depuis 24 h</p>
+      <p><span class="pastille rejete">Rejeté</span> adresse refusée ou mail revenu</p>
+      <p class="aide">Adresse rejetée : « Modifier » pour la corriger, puis « Renvoyer le billet » (même code).</p>
+    </div>
+  </aside>
+
+  <section>
+    <div class="compteurs">
+      <div class="compteur"><div class="valeur">{{ compteurs.envoyes }}</div><div class="libelle">billets envoyés</div></div>
+      <div class="compteur"><div class="valeur">{{ compteurs.rejetes }}</div><div class="libelle">rejetés</div></div>
+      <div class="compteur"><div class="valeur">{{ compteurs.entres }}</div><div class="libelle">participants entrés</div></div>
+      <div class="compteur"><div class="valeur">{{ compteurs.a_envoyer }}</div><div class="libelle">à envoyer</div></div>
+      <div class="compteur"><div class="valeur">{{ compteurs.total }}</div><div class="libelle">participants</div></div>
+    </div>
+
+    <div class="carte">
+      <h2>Participants</h2>
+      <p class="aide">{{ page.paginator.count }} participant(s){% if q or statut or entree %} correspondant aux filtres{% endif %}.</p>
+      <div class="tableau">
+        <table class="empilable">
+          <thead>
+            <tr><th>Nom</th><th>Email</th><th>Statut</th><th>Entré</th><th>Heure d'entrée</th><th>Actions</th></tr>
+          </thead>
+          <tbody>
+          {% for p in page %}
+            <tr>
+              <td><strong>{{ p.nom }}</strong></td>
+              <td data-titre="Email">{{ p.email }}</td>
+              <td data-titre="Statut">
+                {% if p.est_recu %}<span class="pastille recu">Reçu</span>
+                {% else %}<span class="pastille {{ p.statut_mail }}">{{ p.get_statut_mail_display }}</span>{% endif %}
+                {% if p.raison_rejet %}<div class="raison">{{ p.raison_rejet }}</div>{% endif %}
+              </td>
+              <td data-titre="Entré">{% if p.entre_le %}<span class="pastille entre">Oui</span>{% else %}<span class="pastille non">Non</span>{% endif %}</td>
+              <td data-titre="Heure">{% if p.entre_le %}{{ p.entre_le|date:"d/m H:i:s" }}{% if p.scanne_par %}<div class="aide">par {{ p.scanne_par.username }}</div>{% endif %}{% else %}—{% endif %}</td>
+              <td>
+                <div class="actions-ligne">
+                  {% if p.statut_mail != "a_envoyer" %}
+                  <form method="post" action="{% url 'renvoyer_billet' p.pk %}">
+                    {% csrf_token %}<input type="hidden" name="suivant" value="{{ url_courante }}">
+                    <button type="submit" class="petit" title="Renvoie le même billet (même code) à l'adresse actuelle">Renvoyer le billet</button>
+                  </form>
+                  {% endif %}
+                  <a class="bouton alt petit" href="{% url 'apercu_mail' %}?participant={{ p.pk }}" target="_blank" rel="noopener">Billet</a>
+                  <a class="bouton alt petit" href="{% url 'admin:billetterie_participant_change' p.pk %}">Modifier</a>
+                </div>
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="6" class="vide">Aucun participant. <a href="{% url 'importer' %}">Importer un fichier Excel</a>.</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      {% if page.has_other_pages %}
+      <nav class="pagination" aria-label="Pages">
+        {% if page.has_previous %}<a href="?{% if params %}{{ params }}&amp;{% endif %}page={{ page.previous_page_number }}">← Précédente</a>{% endif %}
+        <span>Page {{ page.number }} / {{ page.paginator.num_pages }}</span>
+        {% if page.has_next %}<a href="?{% if params %}{{ params }}&amp;{% endif %}page={{ page.next_page_number }}">Suivante →</a>{% endif %}
+      </nav>
+      {% endif %}
+    </div>
+
+    <details class="carte" style="margin-top:20px">
+      <summary>Aperçu du billet envoyé par mail</summary>
+      <p class="aide">Même rendu que le mail (participant fictif, code refusé au scan). Le bouton « Billet » d'une ligne montre le billet réel du participant.</p>
+      <iframe class="apercu-billet" src="{% url 'apercu_mail' %}" title="Aperçu du billet" loading="lazy"></iframe>
+    </details>
+  </section>
 </div>
-
-<form method="get" class="filtres">
-  <input type="search" name="q" value="{{ q }}" placeholder="Rechercher un nom ou un email" aria-label="Recherche">
-  <select name="statut" aria-label="Statut du mail">
-    <option value="">Tous les statuts</option>
-    {% for valeur, libelle in filtres_statut %}<option value="{{ valeur }}" {% if statut == valeur %}selected{% endif %}>{{ libelle }}</option>{% endfor %}
-  </select>
-  <select name="entree" aria-label="Entrée">
-    <option value="">Entrés ou non</option>
-    {% for valeur, libelle in filtres_entree %}<option value="{{ valeur }}" {% if entree == valeur %}selected{% endif %}>{{ libelle }}</option>{% endfor %}
-  </select>
-  <button type="submit" class="bouton">Filtrer</button>
-  {% if q or statut or entree %}<a href="{% url 'suivi' %}">Effacer</a>{% endif %}
-  <a class="bouton" href="{% url 'exporter' %}{% if params %}?{{ params }}{% endif %}">Exporter en Excel</a>
-</form>
-
-<p class="aide">{{ page.paginator.count }} participant(s){% if q or statut or entree %} correspondant aux filtres{% endif %}.
-  « Reçu » = envoyé sans rebond depuis plus de 24 h (Gmail ne confirme pas la livraison).
-  Pour corriger une adresse, ouvrez le participant dans l'admin puis renvoyez le billet.</p>
-
-<div class="tableau">
-<table>
-  <thead>
-    <tr><th>Nom</th><th>Email</th><th>Statut du mail</th><th>Entré</th><th>Heure d'entrée</th><th></th></tr>
-  </thead>
-  <tbody>
-  {% for p in page %}
-    <tr>
-      <td>{{ p.nom }}</td>
-      <td>{{ p.email }}</td>
-      <td>
-        {% if p.est_recu %}<span class="pastille recu">Reçu</span>
-        {% else %}<span class="pastille {{ p.statut_mail }}">{{ p.get_statut_mail_display }}</span>{% endif %}
-        {% if p.raison_rejet %}<div class="aide">{{ p.raison_rejet }}</div>{% endif %}
-      </td>
-      <td>{% if p.entre_le %}<span class="pastille entre">Oui</span>{% else %}Non{% endif %}</td>
-      <td>{% if p.entre_le %}{{ p.entre_le|date:"d/m H:i:s" }}{% if p.scanne_par %}<div class="aide">par {{ p.scanne_par.username }}</div>{% endif %}{% endif %}</td>
-      <td>
-        <div class="actions">
-          {% if p.statut_mail != "a_envoyer" %}
-          <form method="post" action="{% url 'renvoyer_billet' p.pk %}">
-            {% csrf_token %}<input type="hidden" name="suivant" value="{{ url_courante }}">
-            <button type="submit" class="bouton petit" title="Renvoie le même billet (même code) à l'adresse actuelle">Renvoyer le billet</button>
-          </form>
-          {% endif %}
-          <a class="bouton petit" href="{% url 'admin:billetterie_participant_change' p.pk %}">Modifier</a>
-        </div>
-      </td>
-    </tr>
-  {% empty %}
-    <tr><td colspan="6">Aucun participant. <a href="{% url 'importer' %}">Importer un fichier Excel</a>.</td></tr>
-  {% endfor %}
-  </tbody>
-</table>
-</div>
-
-{% if page.has_other_pages %}
-<nav class="pagination">
-  {% if page.has_previous %}<a href="?{% if params %}{{ params }}&amp;{% endif %}page={{ page.previous_page_number }}">← Précédente</a>{% endif %}
-  <span>Page {{ page.number }} / {{ page.paginator.num_pages }}</span>
-  {% if page.has_next %}<a href="?{% if params %}{{ params }}&amp;{% endif %}page={{ page.next_page_number }}">Suivante →</a>{% endif %}
-</nav>
-{% endif %}
 {% endblock %}

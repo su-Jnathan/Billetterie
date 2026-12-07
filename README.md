@@ -64,6 +64,17 @@ Pour tester avec un vrai téléphone en local, utilisez un tunnel HTTPS ou teste
 | `MODELE_MAIL_HTML`, `MODELE_MAIL_TEXTE` | chemins des fichiers du designer (vides : modèles fournis) |
 | `IMAP_HOTE`, `REBONDS_INTERVALLE_MINUTES` | lecture des rebonds |
 
+## Charte graphique (DSNT)
+
+Bordeaux `#6e1020`, crème `#f5f1ea`, encre `#1a1a1a` ; Poppins pour le texte, Pinyon Script et Great Vibes pour
+les titres. Tout est dans `billetterie/static/billetterie/css/style.css`. Les polices sont hébergées dans
+`billetterie/static/billetterie/fonts/` (licence SIL OFL 1.1, fichiers `OFL-*.txt`) : aucun appel à Google Fonts.
+Le vert et le rouge du résultat de scan sont des couleurs d'état, indépendantes de la charte.
+
+Le billet envoyé par mail (`billetterie/templates/billetterie/mail/billet.html`) reprend le visuel du ticket en tableaux
+de 600 px. Les polices manuscrites n'y sont qu'un bonus (Apple Mail, iOS, chargées depuis `SITE_URL`) ; Gmail et Outlook
+affichent Georgia et Arial. Aperçu : page Suivi → « Aperçu du billet », ou bouton « Billet » d'un participant.
+
 ## Modèle de mail du designer
 
 Le designer livre un fichier HTML (et une version texte). Repères à placer :

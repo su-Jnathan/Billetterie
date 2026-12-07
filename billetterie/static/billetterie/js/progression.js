@@ -9,14 +9,17 @@
 
   function afficher(e) {
     $("barre").style.width = e.pourcentage + "%";
+    $("barre-conteneur").setAttribute("aria-valuenow", e.pourcentage);
     $("etat-message").textContent = e.message || "Aucun envoi lancé.";
     $("etat-detail").textContent = e.total
-      ? `${e.envoyes} / ${e.total} envoyé(s)` + (e.echecs ? `, ${e.echecs} échec(s)` : "") + ` · mis à jour à ${e.maj}`
+      ? `${e.lot_envoyes} / ${e.total} envoyé(s)` + (e.echecs ? `, ${e.echecs} échec(s)` : "") + ` · mis à jour à ${e.maj}`
       : "";
     $("nb-a-envoyer").textContent = e.a_envoyer;
     $("nb-envoyes").textContent = e.envoyes;
     $("nb-rejetes").textContent = e.rejetes;
     $("nb-quota").textContent = e.quota_restant;
+    $("alerte-quota").hidden = !e.reprise_auto;
+    $("quota-attente").textContent = e.a_envoyer;
     $("bouton-lancer").disabled = e.en_cours || e.a_envoyer === 0;
     $("bouton-arreter").hidden = !e.en_cours;
   }

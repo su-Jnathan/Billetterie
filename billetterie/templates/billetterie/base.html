@@ -3,29 +3,39 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block titre %}Billetterie QR{% endblock %}</title>
-  <link rel="stylesheet" href="{% static 'billetterie/css/app.css' %}">
+  <title>{% block titre %}Billetterie QR{% endblock %} – Soirée de binômage DSNT</title>
+  <meta name="theme-color" content="#6e1020">
+  <link rel="preload" href="{% static 'billetterie/fonts/poppins-400.woff2' %}" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{% static 'billetterie/fonts/pinyon-script-400.woff2' %}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{% static 'billetterie/css/style.css' %}">
   {% block head %}{% endblock %}
 </head>
 <body class="{% block body_class %}{% endblock %}">
-  {% if user.is_authenticated %}
+  {% with page=request.resolver_match.url_name %}
   <header class="entete">
-    <a class="marque" href="{% url 'accueil' %}">Billetterie QR</a>
-    <nav>
+    <h1><a href="{% url 'accueil' %}">Département des sciences<br>numériques &amp; techniques</a></h1>
+    <p class="sous-titre">Billetterie – Soirée de binômage</p>
+    {% if user.is_authenticated %}
+    <nav class="nav" aria-label="Navigation principale">
       {% if est_gerant %}
-        <a href="{% url 'suivi' %}">Suivi</a>
-        <a href="{% url 'importer' %}">Importer</a>
-        <a href="{% url 'envoi' %}">Envoi</a>
-        <a href="{% url 'admin:index' %}">Admin</a>
+        <a href="{% url 'suivi' %}" class="{% if page == 'suivi' %}actif{% endif %}">Suivi</a>
+        <a href="{% url 'importer' %}" class="{% if page == 'importer' or page == 'rapport_import' %}actif{% endif %}">Importer</a>
+        <a href="{% url 'envoi' %}" class="{% if page == 'envoi' %}actif{% endif %}">Envoi</a>
       {% endif %}
-      {% if est_controleur %}<a href="{% url 'scan' %}">Scan</a>{% endif %}
-      <form method="post" action="{% url 'logout' %}" class="deconnexion">
-        {% csrf_token %}<button type="submit">Déconnexion ({{ user.username }})</button>
+      {% if est_controleur %}
+        <a href="{% url 'scan' %}" class="{% if page == 'scan' %}actif{% endif %}">Scan</a>
+      {% endif %}
+      {% if est_gerant %}<a href="{% url 'admin:index' %}">Admin</a>{% endif %}
+      <form method="post" action="{% url 'logout' %}">
+        {% csrf_token %}<button type="submit">Déconnexion</button>
       </form>
+      <span class="qui">{{ user.username }}</span>
     </nav>
+    {% endif %}
   </header>
-  {% endif %}
-  <main class="{% block main_class %}contenu{% endblock %}">
+  {% endwith %}
+
+  <main>
     {% if messages %}
       <ul class="messages">
         {% for message in messages %}<li class="message {{ message.tags }}">{{ message }}</li>{% endfor %}

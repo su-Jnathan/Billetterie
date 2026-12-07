@@ -1,0 +1,206 @@
+/* =========================================================================
+   Billetterie QR – charte graphique DSNT
+   Bordeaux / crème / encre · Poppins + Pinyon Script + Great Vibes (hébergées localement)
+   ========================================================================= */
+
+@font-face { font-family: "Poppins"; font-style: normal; font-weight: 400; font-display: swap;
+  src: url("../fonts/poppins-400.woff2") format("woff2"); }
+@font-face { font-family: "Poppins"; font-style: normal; font-weight: 600; font-display: swap;
+  src: url("../fonts/poppins-600.woff2") format("woff2"); }
+@font-face { font-family: "Poppins"; font-style: normal; font-weight: 700; font-display: swap;
+  src: url("../fonts/poppins-700.woff2") format("woff2"); }
+@font-face { font-family: "Poppins"; font-style: normal; font-weight: 800; font-display: swap;
+  src: url("../fonts/poppins-800.woff2") format("woff2"); }
+@font-face { font-family: "Pinyon Script"; font-style: normal; font-weight: 400; font-display: swap;
+  src: url("../fonts/pinyon-script-400.woff2") format("woff2"); }
+@font-face { font-family: "Great Vibes"; font-style: normal; font-weight: 400; font-display: swap;
+  src: url("../fonts/great-vibes-400.woff2") format("woff2"); }
+
+:root {
+  --bord: #6e1020;
+  --bord-fonce: #560c19;
+  --creme: #f5f1ea;
+  --ink: #1a1a1a;
+  --champ: #d8cfc2;
+  --doux: #5c544b;          /* texte secondaire sur crème (contraste ≥ 7:1) */
+  --rayon: 14px;
+  /* Couleurs d'état (scan, badges) : indépendantes de la charte */
+  --vert: #157a3a;
+  --rouge: #c62828;
+  --texte: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --manuscrite: "Pinyon Script", "Great Vibes", cursive;
+  --titre: "Great Vibes", "Pinyon Script", cursive;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; min-height: 100vh; font-family: var(--texte); font-size: 15px; line-height: 1.5;
+  background: var(--bord); color: var(--creme); }
+a { color: inherit; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+
+/* ---------- En-tête ---------- */
+.entete { text-align: center; padding: 28px 20px 6px; }
+.entete h1 { font-family: var(--manuscrite); font-weight: 400; font-size: 52px; line-height: 1.1; margin: 0; }
+.entete h1 a { text-decoration: none; }
+.entete .sous-titre { opacity: .85; margin: 8px 0 0; }
+.nav { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin: 18px auto 0; }
+.nav a, .nav button { display: inline-block; width: auto; margin: 0; font: 600 14px var(--texte); color: var(--creme);
+  text-decoration: none; padding: 7px 16px; line-height: 1.4;
+  border: 1.5px solid rgba(245, 241, 234, .45); border-radius: 999px; background: transparent; cursor: pointer; }
+.nav a:hover, .nav button:hover { border-color: var(--creme); }
+.nav a.actif { background: var(--creme); color: var(--bord); border-color: var(--creme); }
+.nav form { margin: 0; }
+.nav .qui { font-size: 13px; opacity: .85; margin-left: 4px; }
+
+/* ---------- Mise en page : formulaire à gauche, contenu à droite ---------- */
+main { max-width: 1440px; margin: 0 auto; padding: 24px; }
+.grille { display: grid; gap: 28px; grid-template-columns: 340px 1fr; align-items: start; }
+.grille > * { min-width: 0; }
+@media (max-width: 1100px) { .grille { grid-template-columns: 1fr; } }
+.colonne { display: grid; gap: 20px; }
+
+/* ---------- Cartes crème ---------- */
+.carte { background: var(--creme); color: var(--ink); border-radius: var(--rayon); padding: 24px; }
+.carte h2, .titre-carte { font-family: var(--titre); font-weight: 400; color: var(--bord); font-size: 34px;
+  line-height: 1.15; margin: 0 0 12px; }
+.carte h3 { font: 700 15px var(--texte); color: var(--bord); margin: 18px 0 6px; }
+.carte p { margin: 0 0 10px; }
+.carte a { color: var(--bord); font-weight: 600; }
+.titre-page { font-family: var(--titre); font-weight: 400; font-size: 44px; line-height: 1.1; margin: 0 0 16px; }
+
+/* ---------- Formulaires (style.css d'origine) ---------- */
+label { display: block; font-size: 13px; font-weight: 600; color: var(--bord); margin: 12px 0 4px; }
+input, select { width: 100%; padding: 10px 12px; border: 1px solid var(--champ); border-radius: 8px;
+  font: inherit; background: #fff; color: var(--ink); }
+input[type=file] { padding: 8px; background: #fff; }
+input:focus, select:focus, button:focus-visible, a:focus-visible { outline: 2px solid var(--bord); outline-offset: 1px; }
+input:focus, select:focus { border-color: transparent; }
+.nav a:focus-visible, .nav button:focus-visible { outline-color: var(--creme); }
+
+button, .bouton { display: block; width: 100%; margin-top: 18px; padding: 12px; border: 0; border-radius: 8px;
+  background: var(--bord); color: var(--creme); font: 600 15px var(--texte); text-align: center; text-decoration: none;
+  cursor: pointer; }
+button.alt, .bouton.alt { background: transparent; color: var(--bord); border: 1.5px solid var(--bord); margin-top: 10px; }
+/* Un lien-bouton dans une carte garde les couleurs du bouton (sinon « .carte a » le rendrait bordeaux sur bordeaux) */
+.carte a.bouton { color: var(--creme); }
+.carte a.bouton.alt { color: var(--bord); }
+button:hover, .bouton:hover { filter: brightness(1.15); }
+button:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+.bouton.petit, button.petit { display: inline-block; width: auto; margin: 0; padding: 6px 12px; font-size: 13px; }
+.actions-ligne { display: flex; flex-wrap: wrap; gap: 6px; }
+.actions-ligne form { margin: 0; }
+
+.erreur-champ, .err { color: #b00020; font-size: 12px; min-height: 16px; margin-top: 4px; }
+.errorlist { list-style: none; margin: 6px 0 0; padding: 0; color: #b00020; font-size: 13px; }
+.aide, .hint { font-size: 13px; color: var(--doux); margin-top: 10px; }
+.sur-bordeaux .aide, .aide.claire { color: var(--creme); opacity: .85; }
+
+/* ---------- Messages ---------- */
+.messages { list-style: none; padding: 0; margin: 0 0 20px; display: grid; gap: 8px; }
+.message { padding: 12px 16px; border-radius: 10px; background: var(--creme); color: var(--ink);
+  border-left: 6px solid var(--bord); }
+.message.success { border-left-color: var(--vert); }
+.message.warning { border-left-color: #b26a00; }
+.message.error { border-left-color: #b00020; }
+.alerte { padding: 14px 16px; border-radius: 10px; margin: 0 0 14px; background: #fff; color: var(--ink);
+  border: 2px solid var(--bord); }
+.alerte strong { color: var(--bord); }
+
+/* ---------- Compteurs en cartes ---------- */
+.compteurs { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; margin: 0 0 20px; }
+.compteur { background: var(--creme); color: var(--ink); border-radius: var(--rayon); padding: 16px 18px;
+  border-top: 5px solid var(--bord); }
+.compteur .valeur { font: 700 30px/1.1 var(--texte); color: var(--bord); font-variant-numeric: tabular-nums; }
+.compteur .libelle { font-size: 13px; color: var(--doux); margin-top: 2px; }
+
+/* ---------- Tableaux (dans une carte crème) ---------- */
+.tableau { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--champ); vertical-align: top; }
+th { font-weight: 700; color: var(--bord); white-space: nowrap; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+tbody tr:hover { background: rgba(110, 16, 32, .04); }
+.vide { text-align: center; color: var(--doux); padding: 24px; }
+.mono { font-family: ui-monospace, Consolas, monospace; }
+
+/* ---------- Badges de statut ---------- */
+.pastille { display: inline-block; padding: 2px 10px; border-radius: 999px; font: 600 12px var(--texte); white-space: nowrap; }
+.pastille.a_envoyer { background: #ece4d7; color: #4a3f33; }
+.pastille.envoye { background: #fbe9c8; color: #6b4200; }
+.pastille.recu { background: #dcefe1; color: #145c2c; }
+.pastille.rejete { background: var(--bord); color: var(--creme); }
+.pastille.entre { background: #dcefe1; color: #145c2c; }
+.pastille.non { background: transparent; color: var(--doux); border: 1px solid var(--champ); }
+.raison { font-size: 12px; color: #8a1428; margin-top: 3px; }
+
+/* ---------- Barre de progression ---------- */
+.progression { height: 16px; background: #e6ddd0; border-radius: 999px; overflow: hidden; margin: 12px 0; }
+.progression > div { height: 100%; width: 0; background: var(--bord); border-radius: 999px; transition: width .4s; }
+
+/* ---------- Pagination ---------- */
+.pagination { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: center; margin-top: 16px; }
+
+/* ---------- Connexion / erreurs ---------- */
+.centre { max-width: 420px; margin: 24px auto; }
+.centre .titre-carte { text-align: center; font-size: 40px; }
+.code-erreur { font: 800 64px/1 var(--texte); color: var(--bord); text-align: center; margin: 0 0 6px; }
+
+/* ---------- Aperçu du billet ---------- */
+.apercu-billet { width: 100%; height: 980px; border: 0; border-radius: 8px; background: var(--bord); display: block; }
+details.carte > summary { cursor: pointer; font: 600 15px var(--texte); color: var(--bord); }
+details.carte[open] > summary { margin-bottom: 14px; }
+
+/* ---------- Mobile ---------- */
+@media (max-width: 600px) {
+  body { font-size: 14px; }
+  main { padding: 14px; }
+  .entete { padding: 18px 12px 4px; }
+  .entete h1 { font-size: 34px; }
+  .entete .sous-titre { font-size: 13px; }
+  .nav a, .nav button { padding: 6px 12px; font-size: 13px; }
+  .carte { padding: 18px; }
+  .titre-page { font-size: 36px; }
+  .carte h2, .titre-carte { font-size: 30px; }
+  .compteurs { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .compteur .valeur { font-size: 24px; }
+  /* Tableau du suivi en fiches empilées */
+  table.empilable thead { display: none; }
+  table.empilable tr { display: block; padding: 10px 0; border-bottom: 1px solid var(--champ); }
+  table.empilable td { display: block; border: 0; padding: 2px 0; }
+  table.empilable td[data-titre]::before { content: attr(data-titre) " : "; font-weight: 600; color: var(--bord); }
+  .apercu-billet { height: 1100px; }
+}
+
+/* =========================================================================
+   Page de scan (contrôleur, téléphone)
+   ========================================================================= */
+body.scan-page .entete { padding: 14px 12px 0; }
+body.scan-page .entete h1 { font-size: 28px; }
+body.scan-page .entete .sous-titre { display: none; }
+body.scan-page .nav { margin-top: 10px; }
+body.scan-page main { padding: 12px; }
+.scan { max-width: 560px; margin: 0 auto; }
+.scan-compteur { text-align: center; font-size: 16px; margin: 4px 0 12px; }
+.scan-compteur strong { font-size: 30px; font-weight: 800; }
+.cadre-camera { background: var(--creme); border-radius: var(--rayon); padding: 10px; }
+#lecteur { width: 100%; min-height: 300px; border-radius: 8px; overflow: hidden; background: var(--ink); }
+#lecteur video { width: 100% !important; height: auto !important; }
+.scan .etat-camera { text-align: center; font-size: 14px; margin: 10px 0 0; color: var(--creme); }
+.scan .saisie { margin-top: 14px; }
+.scan .saisie .champ-code { display: flex; gap: 8px; }
+.scan .saisie input { flex: 1; font-size: 17px; letter-spacing: .06em; text-transform: uppercase; }
+.scan .saisie button { width: auto; margin: 0; padding: 0 20px; }
+
+/* Résultat en plein écran : couleurs d'état, la charte n'habille que la typographie */
+.resultat { position: fixed; inset: 0; z-index: 100; display: none; flex-direction: column; align-items: center;
+  justify-content: center; text-align: center; padding: 2rem; color: #fff; cursor: pointer; font-family: var(--texte); }
+.resultat.visible { display: flex; }
+.resultat.valide { background: var(--vert); }
+.resultat.refuse { background: var(--rouge); }
+.resultat.erreur-reseau { background: #3d3d3d; }
+.resultat .titre { font-size: 3rem; font-weight: 800; line-height: 1.1; }
+.resultat .nom { font-size: 2rem; font-weight: 600; margin-top: 1rem; word-break: break-word; }
+.resultat .detail { font-size: 1.3rem; margin-top: .75rem; }
+.resultat .consigne { position: absolute; bottom: 2rem; left: 1rem; right: 1rem; font-size: .95rem; opacity: .9; }

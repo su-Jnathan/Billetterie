@@ -160,7 +160,12 @@ class ImportTests(TestCase):
         self.assertEqual(self.client.get(reverse("importer")).status_code, 200)
         f = fichier_excel([("Alice", "alice@gmail.com"), ("X", "x@gmial.com")])
         r = self.client.post(reverse("importer"), {"fichier": f}, follow=True)
-        self.assertContains(r, "Ligne 3 : domaine inexistant")
+        # Rapport en tableau : n° de ligne et raison dans deux colonnes
+        self.assertContains(
+            r,
+            '<tr><td class="num">3</td><td>domaine inexistant (gmial.com) : x@gmial.com</td></tr>',
+            html=True,
+        )
         self.assertContains(r, "1 ajouté(s), 0 ignoré(s), 1 rejeté(s)")
 
     def test_page_import_hors_ligne_affiche_un_message(self, dns):

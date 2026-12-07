@@ -1,4 +1,6 @@
 """F1 – Page « Importer » (gérant uniquement)."""
+import re
+
 from django import forms
 from django.contrib import messages
 from django.http import HttpResponse
@@ -48,11 +50,25 @@ def importer(request):
     return render(request, "billetterie/importer.html", {"form": form, "derniers": derniers})
 
 
+RE_LIGNE_RAPPORT = re.compile(r"^Ligne (\d+) : (.*)$")
+
+
+def lire_rapport(texte):
+    """« Ligne 5 : domaine inexistant … » → [{"ligne": 5, "raison": "domaine inexistant …"}]."""
+    rejets = []
+    for brut in texte.splitlines():
+        brut = brut.strip()
+        if not brut:
+            continue
+        trouve = RE_LIGNE_RAPPORT.match(brut)
+        rejets.append({"ligne": int(trouve[1]), "raison": trouve[2]} if trouve else {"ligne": "—", "raison": brut})
+    return rejets
+
+
 @gerant_requis
 def rapport_import(request, pk):
     imp = get_object_or_404(Import, pk=pk)
-    lignes_rejet = [l for l in imp.rapport.splitlines() if l.strip()]
-    return render(request, "billetterie/rapport_import.html", {"imp": imp, "lignes_rejet": lignes_rejet})
+    return render(request, "billetterie/rapport_import.html", {"imp": imp, "rejets": lire_rapport(imp.rapport)})
 
 
 @gerant_requis

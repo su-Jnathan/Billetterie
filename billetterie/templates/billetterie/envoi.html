@@ -1,56 +1,67 @@
 {% extends "billetterie/base.html" %}
 {% load static %}
-{% block titre %}Envoi des billets – Billetterie QR{% endblock %}
+{% block titre %}Envoi des billets{% endblock %}
 {% block contenu %}
-<h1>Envoi des billets</h1>
+<div class="grille">
+  <aside class="colonne">
+    <form method="post" action="{% url 'envoyer_test' %}" class="carte">
+      <h2>Mail de test</h2>
+      {% csrf_token %}
+      <label for="id_adresse">Adresse de test</label>
+      <input type="email" name="adresse" id="id_adresse" value="{{ form_test.adresse.value|default:'' }}" required>
+      <button type="submit">Envoyer un test</button>
+      <a class="bouton alt" href="{% url 'apercu_mail' %}" target="_blank" rel="noopener">Voir l'aperçu du billet</a>
+      <p class="aide">Le mail de test porte un code fictif, refusé au scan. Faites un essai vers une adresse Gmail et une adresse iCloud,
+        et vérifiez qu'il arrive en boîte de réception (pas en indésirables).</p>
+      <p class="aide">Sujet : « {{ conf.SUJET_MAIL }} »{% if conf.REPLY_TO %} · réponses vers {{ conf.REPLY_TO }}{% endif %}</p>
+    </form>
 
-{% if not gmail_configure %}
-  <p class="message error">Le compte Gmail d'envoi n'est pas configuré : renseignez GMAIL_ADRESSE et GMAIL_MOT_DE_PASSE_APP dans le fichier .env.</p>
-{% endif %}
-{% for avertissement in avertissements %}
-  <p class="message warning">{{ avertissement }}</p>
-{% endfor %}
+    <div class="carte">
+      <h2>Envoyer les billets</h2>
+      <p>Un billet à chaque participant « à envoyer ». Les billets déjà envoyés ne repartent jamais.
+         Pause de {{ conf.PAUSE_ENTRE_MAILS|floatformat:"0" }} s entre deux mails.</p>
+      <form method="post" action="{% url 'lancer_envoi' %}">
+        {% csrf_token %}
+        <button type="submit" id="bouton-lancer" {% if etat.en_cours or not etat.a_envoyer %}disabled{% endif %}>Envoyer les billets</button>
+      </form>
+      <form method="post" action="{% url 'arreter_envoi' %}">
+        {% csrf_token %}
+        <button type="submit" class="alt" id="bouton-arreter" {% if not etat.en_cours %}hidden{% endif %}>Arrêter l'envoi</button>
+      </form>
+    </div>
+  </aside>
 
-<div class="compteurs">
-  <div class="compteur"><div class="valeur" id="nb-a-envoyer">{{ etat.a_envoyer }}</div><div class="libelle">à envoyer</div></div>
-  <div class="compteur"><div class="valeur" id="nb-envoyes">{{ etat.envoyes }}</div><div class="libelle">envoyés</div></div>
-  <div class="compteur"><div class="valeur" id="nb-rejetes">{{ etat.rejetes }}</div><div class="libelle">rejetés</div></div>
-  <div class="compteur"><div class="valeur" id="nb-quota">{{ etat.quota_restant }}</div><div class="libelle">envois Gmail restants (24 h, limite {{ etat.limite }})</div></div>
+  <section>
+    {% if not gmail_configure %}
+      <p class="alerte"><strong>Compte Gmail non configuré.</strong> Renseignez GMAIL_ADRESSE et GMAIL_MOT_DE_PASSE_APP dans le fichier .env.</p>
+    {% endif %}
+    {% for avertissement in avertissements %}
+      <p class="alerte"><strong>Modèle de mail :</strong> {{ avertissement }}</p>
+    {% endfor %}
+    <p class="alerte" id="alerte-quota" role="status" {% if not etat.reprise_auto %}hidden{% endif %}>
+      <strong>Limite d'envoi Gmail atteinte.</strong>
+      L'envoi s'est arrêté proprement : <span id="quota-attente">{{ etat.a_envoyer }}</span> billet(s) en attente.
+      Il reprendra automatiquement dès que Gmail le permet (24 h après les premiers envois), sans jamais envoyer de doublon.
+      Vous n'avez rien à faire.
+    </p>
+
+    <div class="compteurs">
+      <div class="compteur"><div class="valeur" id="nb-a-envoyer">{{ etat.a_envoyer }}</div><div class="libelle">à envoyer</div></div>
+      <div class="compteur"><div class="valeur" id="nb-envoyes">{{ etat.envoyes }}</div><div class="libelle">envoyés</div></div>
+      <div class="compteur"><div class="valeur" id="nb-rejetes">{{ etat.rejetes }}</div><div class="libelle">rejetés</div></div>
+      <div class="compteur"><div class="valeur" id="nb-quota">{{ etat.quota_restant }}</div><div class="libelle">envois Gmail restants sur 24 h (limite {{ etat.limite }})</div></div>
+    </div>
+
+    <div class="carte" id="envoi-serie" data-url="{% url 'progression_envoi' %}" data-en-cours="{{ etat.en_cours|yesno:'1,0' }}">
+      <h2>Progression</h2>
+      <div class="progression" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ etat.pourcentage }}" id="barre-conteneur">
+        <div id="barre" style="width: {{ etat.pourcentage }}%"></div>
+      </div>
+      <p id="etat-message">{% if etat.message %}{{ etat.message }}{% else %}Aucun envoi lancé.{% endif %}</p>
+      <p class="aide" id="etat-detail">{% if etat.total %}{{ etat.lot_envoyes }} / {{ etat.total }} envoyé(s){% if etat.echecs %}, {{ etat.echecs }} échec(s){% endif %}{% endif %}</p>
+      <p class="aide">Vous pouvez quitter cette page pendant l'envoi : il continue sur le serveur.</p>
+    </div>
+  </section>
 </div>
-
-<section class="carte">
-  <h2>1. Vérifier le mail</h2>
-  <p><a href="{% url 'apercu_mail' %}" target="_blank" rel="noopener">Voir l'aperçu du mail</a> (participant fictif).</p>
-  <p class="aide">Sujet : « {{ conf.SUJET_MAIL }} »{% if conf.REPLY_TO %} · Réponses vers {{ conf.REPLY_TO }}{% endif %}</p>
-</section>
-
-<section class="carte">
-  <h2>2. Envoyer un test</h2>
-  <p class="aide">Le mail de test porte un code fictif (refusé au scan). Faites un essai vers une adresse Gmail et une adresse iCloud.</p>
-  <form method="post" action="{% url 'envoyer_test' %}" class="actions">
-    {% csrf_token %}
-    <input type="email" name="adresse" value="{{ form_test.adresse.value|default:'' }}" required size="32">
-    <button type="submit" class="bouton">Envoyer un test</button>
-  </form>
-</section>
-
-<section class="carte" id="envoi-serie" data-url="{% url 'progression_envoi' %}" data-en-cours="{{ etat.en_cours|yesno:'1,0' }}">
-  <h2>3. Envoyer les billets</h2>
-  <p>Envoie un billet à chaque participant « à envoyer ». Les billets déjà envoyés ne repartent jamais.
-     Pause de {{ conf.PAUSE_ENTRE_MAILS|floatformat:"0" }} s entre deux mails.</p>
-  <div class="progression"><div id="barre" style="width: {{ etat.pourcentage }}%"></div></div>
-  <p id="etat-message">{% if etat.message %}{{ etat.message }}{% else %}Aucun envoi lancé.{% endif %}</p>
-  <p class="aide" id="etat-detail">{% if etat.total %}{{ etat.envoyes }} / {{ etat.total }} envoyé(s){% if etat.echecs %}, {{ etat.echecs }} échec(s){% endif %}{% endif %}</p>
-  <div class="actions">
-    <form method="post" action="{% url 'lancer_envoi' %}">
-      {% csrf_token %}
-      <button type="submit" class="bouton principal" id="bouton-lancer" {% if etat.en_cours or not etat.a_envoyer %}disabled{% endif %}>Envoyer les billets</button>
-    </form>
-    <form method="post" action="{% url 'arreter_envoi' %}">
-      {% csrf_token %}
-      <button type="submit" class="bouton" id="bouton-arreter" {% if not etat.en_cours %}hidden{% endif %}>Arrêter l'envoi</button>
-    </form>
-  </div>
-</section>
 {% endblock %}
 {% block scripts %}<script src="{% static 'billetterie/js/progression.js' %}"></script>{% endblock %}

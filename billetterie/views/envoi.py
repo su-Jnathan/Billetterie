@@ -6,6 +6,7 @@ from django.db.models import Count, Q
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from django.views.decorators.clickjacking import xframe_options_sameorigin
 from django.views.decorators.http import require_POST
 from django_q.tasks import async_task
 
@@ -33,8 +34,9 @@ def etat_json():
     )
     return {
         "en_cours": etat.en_cours,
+        # Avancement de l'envoi en cours (distinct du nombre total de participants « envoyés »)
         "total": etat.total,
-        "envoyes": etat.envoyes,
+        "lot_envoyes": etat.envoyes,
         "echecs": etat.echecs,
         "pourcentage": etat.pourcentage,
         "message": etat.message,
@@ -98,9 +100,13 @@ def renvoyer(request, pk):
 
 
 @gerant_requis
+@xframe_options_sameorigin
 def apercu(request):
-    """Aperçu du mail dans le navigateur, avec un participant fictif."""
-    reponse = HttpResponse(apercu_html())
+    """Aperçu du billet dans le navigateur : participant fictif, ou réel avec ?participant=<id>."""
+    participant = None
+    if request.GET.get("participant", "").isdigit():
+        participant = get_object_or_404(Participant, pk=int(request.GET["participant"]))
+    reponse = HttpResponse(apercu_html(participant))
     reponse["Content-Security-Policy"] = "script-src 'none'"
     return reponse
 

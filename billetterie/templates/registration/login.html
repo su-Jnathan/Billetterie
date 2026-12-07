@@ -1,10 +1,13 @@
 {% extends "billetterie/base.html" %}
-{% block titre %}Connexion – Billetterie QR{% endblock %}
+{% block titre %}Connexion{% endblock %}
 {% block contenu %}
-<section class="carte connexion">
-  <h1>Connexion</h1>
+<section class="carte centre">
+  <h2 class="titre-carte">Connexion</h2>
   {% if form.errors %}
-    <p class="erreur">Identifiant ou mot de passe incorrect.</p>
+    <p class="erreur-champ" role="alert">Identifiant ou mot de passe incorrect.</p>
+  {% endif %}
+  {% if next and user.is_authenticated %}
+    <p class="aide">Votre compte n'a pas accès à cette page. Connectez-vous avec un autre compte.</p>
   {% endif %}
   <form method="post">
     {% csrf_token %}
@@ -13,7 +16,7 @@
     <label for="id_password">Mot de passe</label>
     <input type="password" name="password" id="id_password" autocomplete="current-password" required>
     <input type="hidden" name="next" value="{{ next }}">
-    <button type="submit" class="bouton principal">Se connecter</button>
+    <button type="submit">Se connecter</button>
   </form>
 </section>
 {% endblock %}
