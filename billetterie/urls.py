@@ -1,10 +1,13 @@
 from django.urls import path
 
-from .views import accueil, envoi, importer, scan, suivi
+from .views import accueil, envoi, importer, scan, suivi, tableau
 
 urlpatterns = [
     path("", accueil.accueil, name="accueil"),
     # Gérant
+    path("tableau-de-bord/", tableau.tableau_de_bord, name="tableau_de_bord"),
+    path("tableau-de-bord/donnees/", tableau.donnees, name="donnees_tableau"),
+    path("billet/", tableau.billet, name="billet"),
     path("suivi/", suivi.suivi, name="suivi"),
     path("suivi/export.xlsx", suivi.exporter, name="exporter"),
     path("importer/", importer.importer, name="importer"),

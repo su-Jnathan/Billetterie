@@ -61,18 +61,42 @@ def est_erreur_quota(exc):
     return "5.4.5" in texte or "sending limit" in texte or "limit exceeded" in texte or "quota" in texte
 
 
+MESSAGE_GMAIL_NON_CONFIGURE = (
+    "Le compte Gmail d'envoi n'est pas configuré : renseignez GMAIL_ADRESSE et GMAIL_MOT_DE_PASSE_APP "
+    "dans le fichier .env, puis redémarrez le site et les tâches de fond."
+)
+MESSAGE_AUTH = (
+    "Gmail refuse la connexion : vérifiez GMAIL_ADRESSE et le mot de passe d'application "
+    "dans le fichier .env (validation en 2 étapes requise)."
+)
+
+
+def gmail_configure():
+    """Faux seulement pour un vrai envoi SMTP sans identifiants (les tests utilisent un autre moteur)."""
+    if settings.EMAIL_BACKEND != "django.core.mail.backends.smtp.EmailBackend":
+        return True
+    return bool(settings.EMAIL_HOST_USER and settings.EMAIL_HOST_PASSWORD)
+
+
 def message_erreur_smtp(exc):
-    """Traduit une erreur SMTP en message compréhensible pour le gérant."""
+    """Traduit une erreur SMTP en message compréhensible pour le gérant.
+
+    Attention : toutes les erreurs SMTP héritent d'OSError ; les cas précis passent donc avant.
+    """
     if isinstance(exc, smtplib.SMTPAuthenticationError):
-        return (
-            "Gmail refuse la connexion : vérifiez GMAIL_ADRESSE et le mot de passe d'application "
-            "dans le fichier .env (validation en 2 étapes requise)."
-        )
+        return MESSAGE_AUTH
     if est_erreur_quota(exc):
         return "Limite d'envoi quotidienne de Gmail atteinte."
     if isinstance(exc, smtplib.SMTPRecipientsRefused):
         return "Adresse du destinataire refusée par Gmail."
-    if isinstance(exc, (smtplib.SMTPServerDisconnected, smtplib.SMTPConnectError, OSError)):
+    if isinstance(exc, smtplib.SMTPResponseException):
+        if exc.smtp_code in (530, 534, 535):
+            return MESSAGE_AUTH if gmail_configure() else MESSAGE_GMAIL_NON_CONFIGURE
+        texte = exc.smtp_error.decode(errors="ignore") if isinstance(exc.smtp_error, bytes) else str(exc.smtp_error)
+        return f"Gmail a refusé l'envoi (code {exc.smtp_code}) : {texte.splitlines()[0][:150] if texte else ''}"
+    if isinstance(exc, (smtplib.SMTPServerDisconnected, smtplib.SMTPConnectError, ConnectionError, TimeoutError)):
+        return "Connexion au serveur Gmail impossible : vérifiez la connexion Internet du serveur."
+    if isinstance(exc, OSError):
         return f"Connexion au serveur Gmail impossible ({exc})."
     return f"Erreur d'envoi : {exc}"
 
@@ -104,6 +128,8 @@ def envoyer_billet(participant, connexion=None, action=Journal.Action.ENVOI, uti
 
 def renvoyer_billet(participant, utilisateur=None):
     """Bouton « Renvoyer le billet » : même code, à l'adresse actuelle du participant."""
+    if not gmail_configure():
+        raise ErreurEnvoi(MESSAGE_GMAIL_NON_CONFIGURE)
     if quota_restant() <= 0:
         raise QuotaAtteint("Limite d'envoi Gmail atteinte : réessayez plus tard.")
     try:
@@ -116,6 +142,8 @@ def renvoyer_billet(participant, utilisateur=None):
 
 def envoyer_test(destinataire, utilisateur=None):
     """Envoie un mail de test (participant fictif, code inexistant en base) à `destinataire`."""
+    if not gmail_configure():
+        raise ErreurEnvoi(MESSAGE_GMAIL_NON_CONFIGURE)
     fictif = participant_fictif(nom=(utilisateur.get_full_name() if utilisateur else "") or "Camille Exemple")
     try:
         msg, message_id = construire_message(fictif, destinataire=destinataire, sujet_prefixe="[TEST] ")
@@ -137,6 +165,8 @@ def a_envoyer():
 
 def preparer_envoi(automatique=False):
     """Pose le verrou d'envoi. Renvoie (True, message) si l'envoi peut démarrer."""
+    if not gmail_configure():
+        return False, MESSAGE_GMAIL_NON_CONFIGURE
     with transaction.atomic():
         etat = EtatEnvoi.charger()
         maintenant = timezone.now()

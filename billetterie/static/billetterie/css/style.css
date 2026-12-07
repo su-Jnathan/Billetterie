@@ -174,6 +174,159 @@ details.carte[open] > summary { margin-bottom: 14px; }
 }
 
 /* =========================================================================
+   Mise en page « tableau de bord » (pages du gérant)
+   Barre latérale bordeaux fixe · zone de contenu crème · cartes crème
+   ========================================================================= */
+body.tableau { background: var(--bord); color: var(--ink); }
+.coque { min-height: 100vh; }
+
+/* ---------- Barre latérale ---------- */
+.laterale { position: fixed; inset: 0 auto 0 0; width: 240px; z-index: 40; display: flex; flex-direction: column;
+  padding: 26px 18px 22px; background: var(--bord); color: var(--creme); overflow-y: auto; }
+.laterale-haut { display: flex; align-items: flex-start; justify-content: space-between; }
+.marque { display: block; text-decoration: none; color: var(--creme); padding: 0 8px; }
+.marque-titre { display: block; font: 400 44px/1.1 var(--titre); white-space: nowrap; }
+.marque-logo { display: inline-block; margin-top: 10px; font: 800 18px/1.1 var(--texte); letter-spacing: .5px;
+  border-bottom: 2px solid var(--creme); padding-bottom: 3px; }
+.marque-logo small { display: block; font: 600 8px/1.3 var(--texte); letter-spacing: .4px; text-transform: uppercase;
+  margin-top: 3px; opacity: .9; }
+.fermer-menu { display: none; }
+
+.menu { display: flex; flex-direction: column; gap: 4px; margin-top: 34px; }
+.menu a { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 999px;
+  color: var(--creme); text-decoration: none; font: 600 14px var(--texte); }
+.menu a:hover { background: rgba(245, 241, 234, .1); }
+.menu a.actif { background: var(--creme); color: var(--bord); }
+.menu a:focus-visible, .deconnexion button:focus-visible { outline: 2px solid var(--creme); outline-offset: 2px; }
+.icone { flex: none; }
+
+.deconnexion { margin-top: auto; padding-top: 24px; }
+.deconnexion button { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 0;
+  background: var(--creme); color: var(--bord); border-radius: 999px; padding: 11px 16px; font: 700 14px var(--texte); }
+
+/* ---------- Zone de contenu ---------- */
+.zone { margin-left: 240px; min-height: 100vh; background: #ebe3d6; border-radius: 28px 0 0 28px; padding: 22px 26px 36px; }
+.barre-haut { display: flex; align-items: center; gap: 16px; padding: 10px 12px 10px 18px; border-radius: 999px;
+  background: var(--bord); color: var(--creme); margin-bottom: 24px; }
+.burger { display: none; }
+.recherche { flex: 1; max-width: 420px; display: flex; align-items: center; gap: 8px; margin: 0;
+  border: 1.5px solid rgba(245, 241, 234, .7); border-radius: 999px; padding: 0 14px; }
+.recherche input { border: 0; background: transparent; color: var(--creme); padding: 9px 0; }
+.recherche input::placeholder { color: var(--creme); opacity: .8; }
+.recherche input:focus { outline: none; }
+.recherche:focus-within { border-color: var(--creme); box-shadow: 0 0 0 2px rgba(245, 241, 234, .35); }
+.utilisateur { margin-left: auto; display: flex; align-items: center; gap: 10px; padding-left: 16px;
+  border-left: 1.5px solid rgba(245, 241, 234, .5); }
+.utilisateur-nom { font-weight: 700; font-size: 14px; }
+.utilisateur-role { font-size: 12px; padding: 2px 10px; border-radius: 999px; background: rgba(245, 241, 234, .16); }
+.avatar { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: var(--creme);
+  color: var(--bord); font: 800 16px var(--texte); }
+
+.contenu-principal { max-width: 1400px; margin: 0; padding: 0; color: var(--ink); }
+body.tableau .titre-page { color: var(--bord); }
+body.tableau .carte { box-shadow: 0 1px 2px rgba(60, 20, 20, .06); }
+body.tableau .compteur { box-shadow: 0 1px 2px rgba(60, 20, 20, .06); }
+
+/* ---------- Tableau de bord : grille 2/3 – 1/3 ---------- */
+.tableau-bord { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+.tb-colonne { display: grid; gap: 24px; min-width: 0; }
+
+.compteurs-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.stat { display: flex; gap: 14px; align-items: flex-start; background: var(--creme); border: 1.5px solid var(--champ);
+  border-radius: var(--rayon); padding: 16px 18px; }
+.stat-icone { width: 40px; height: 40px; flex: none; border-radius: 50%; display: grid; place-items: center;
+  border: 1.5px solid var(--bord); color: var(--bord); }
+.stat-libelle { font-size: 13px; color: var(--doux); }
+.stat-valeur { font: 800 28px/1.15 var(--texte); color: var(--ink); font-variant-numeric: tabular-nums; }
+.stat-detail { font-size: 12px; color: var(--doux); }
+.stat-detail a { color: var(--bord); font-weight: 600; }
+.stat.plein { background: var(--bord); border-color: var(--bord); color: var(--creme); }
+.stat.plein .stat-icone { border-color: var(--creme); color: var(--creme); }
+.stat.plein .stat-libelle, .stat.plein .stat-valeur, .stat.plein .stat-detail { color: var(--creme); }
+
+.graphique { position: relative; }
+.graphique-zone { width: 100%; min-height: 260px; }
+.grille-ligne { stroke: #e3d9cb; stroke-width: 1; }
+.axe-texte { fill: var(--doux); font: 400 11px var(--texte); }
+.valeur-max { fill: var(--ink); font: 700 12px var(--texte); }
+.reticule { stroke: var(--doux); stroke-width: 1; stroke-dasharray: 3 3; }
+.info-bulle { position: absolute; z-index: 5; min-width: 120px; padding: 8px 12px; border-radius: 8px; background: var(--ink);
+  color: var(--creme); font-size: 13px; line-height: 1.35; pointer-events: none; box-shadow: 0 4px 14px rgba(0, 0, 0, .2); }
+.donnees-brutes { margin-top: 8px; font-size: 13px; }
+.donnees-brutes summary { cursor: pointer; color: var(--bord); font-weight: 600; }
+.donnees-brutes table { max-width: 360px; margin-top: 8px; }
+
+.calendrier-tete { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.calendrier-tete h2 { margin: 0; }
+.rebours { text-align: right; }
+.rebours strong { display: block; font: 800 24px/1.1 var(--texte); color: var(--bord); }
+.rebours span { font-size: 12px; color: var(--doux); }
+.semaine { list-style: none; display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 16px 0 12px; padding: 0; }
+.semaine li { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 0; border-radius: 999px; }
+.jour-nom { font-size: 12px; color: var(--doux); }
+.jour-num { font: 700 20px var(--texte); }
+.semaine li.aujourdhui { outline: 1.5px dashed var(--bord); }
+.semaine li.evenement { background: var(--bord); color: var(--creme); }
+.semaine li.evenement .jour-nom { color: var(--creme); }
+.horaires { list-style: none; display: flex; flex-wrap: wrap; gap: 10px 28px; margin: 0; padding: 12px 0 0;
+  border-top: 3px solid var(--bord); }
+.horaires li { display: flex; gap: 10px; align-items: baseline; font-size: 14px; }
+.horaires strong { color: var(--bord); font-size: 16px; }
+
+.anneau { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.anneau-graphe svg { display: block; }
+.segment { cursor: pointer; }
+.segment:focus { outline: none; stroke-width: 28; }
+.anneau-libelle { fill: var(--doux); font: 600 13px var(--texte); }
+.anneau-total { fill: var(--ink); font: 800 28px var(--texte); }
+.legende { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; flex: 1; min-width: 140px; }
+.legende li { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+.legende strong { margin-left: auto; font-variant-numeric: tabular-nums; }
+.puce { width: 12px; height: 12px; border-radius: 3px; flex: none; }
+.puce.envoye { background: #9f2640; }
+.puce.a_envoyer { background: #a66a00; }
+.puce.rejete { background: #00829b; }
+#bulle-anneau { position: static; display: inline-block; margin-top: 12px; }
+#bulle-anneau[hidden] { display: none; }
+
+.barres { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; }
+.barre-tete { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 6px; }
+.barre-tete strong { font-variant-numeric: tabular-nums; }
+.barre-piste { height: 10px; border-radius: 999px; background: #e6ddd0; overflow: hidden; }
+.barre-remplie { height: 100%; border-radius: 999px; background: var(--bord); transition: width .4s; }
+.barre-detail { font-size: 12px; color: var(--doux); margin-top: 4px; }
+
+/* Pages internes : la grille formulaire / contenu reste utilisable dans la zone */
+body.tableau .grille { grid-template-columns: 300px minmax(0, 1fr); }
+body.tableau .compteurs { grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 12px; }
+body.tableau .compteur { padding: 14px 14px; }
+.actions-ligne .petit { white-space: nowrap; }
+
+/* ---------- Responsive : menu burger et une colonne sous 1100 px ---------- */
+@media (max-width: 1100px) {
+  .laterale { transform: translateX(-100%); transition: transform .2s ease; box-shadow: 8px 0 30px rgba(0, 0, 0, .3); }
+  body.menu-ouvert .laterale { transform: none; }
+  .fermer-menu { display: grid; place-items: center; width: 38px; height: 38px; margin: 0; padding: 0;
+    border-radius: 50%; background: transparent; color: var(--creme); border: 1.5px solid rgba(245, 241, 234, .5); }
+  .voile { position: fixed; inset: 0; z-index: 30; background: rgba(20, 5, 8, .45); }
+  .zone { margin-left: 0; border-radius: 0; padding: 14px 14px 30px; }
+  .burger { display: grid; place-items: center; width: 40px; height: 40px; flex: none; margin: 0; padding: 0;
+    border-radius: 50%; background: transparent; color: var(--creme); border: 1.5px solid rgba(245, 241, 234, .6); }
+  .tableau-bord, body.tableau .grille { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .barre-haut { flex-wrap: wrap; border-radius: 22px; padding: 10px; gap: 10px; }
+  .recherche { order: 3; flex-basis: 100%; max-width: none; }
+  .utilisateur { border-left: 0; padding-left: 0; }
+  .utilisateur-role { display: none; }
+  .compteurs-3 { grid-template-columns: 1fr; }
+  .stat-valeur { font-size: 24px; }
+  .semaine { gap: 2px; }
+  .jour-num { font-size: 16px; }
+  .anneau { justify-content: center; }
+}
+
+/* =========================================================================
    Page de scan (contrôleur, téléphone)
    ========================================================================= */
 body.scan-page .entete { padding: 14px 12px 0; }

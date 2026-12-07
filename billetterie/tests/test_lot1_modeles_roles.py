@@ -91,7 +91,7 @@ class AccesTests(TestCase):
 
     def test_accueil_selon_le_role(self):
         self.client.force_login(self.gerant)
-        self.assertRedirects(self.client.get(reverse("accueil")), reverse("suivi"))
+        self.assertRedirects(self.client.get(reverse("accueil")), reverse("tableau_de_bord"))
         self.client.force_login(self.controleur)
         self.assertRedirects(self.client.get(reverse("accueil")), reverse("scan"))
 
@@ -105,7 +105,7 @@ class AccesTests(TestCase):
 
     def test_gerant_accede_a_tout(self):
         self.client.force_login(self.gerant)
-        for nom in ("suivi", "importer", "envoi", "scan", "admin:index"):
+        for nom in ("tableau_de_bord", "suivi", "importer", "envoi", "billet", "scan", "admin:index"):
             self.assertEqual(self.client.get(reverse(nom)).status_code, 200, nom)
         r = self.client.get(reverse("admin:billetterie_participant_changelist"))
         self.assertEqual(r.status_code, 200)

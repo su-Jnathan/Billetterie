@@ -10,39 +10,71 @@
   <link rel="stylesheet" href="{% static 'billetterie/css/style.css' %}">
   {% block head %}{% endblock %}
 </head>
-<body class="{% block body_class %}{% endblock %}">
-  {% with page=request.resolver_match.url_name %}
-  <header class="entete">
-    <h1><a href="{% url 'accueil' %}">Département des sciences<br>numériques &amp; techniques</a></h1>
-    <p class="sous-titre">Billetterie – Soirée de binômage</p>
-    {% if user.is_authenticated %}
-    <nav class="nav" aria-label="Navigation principale">
+<body class="tableau {% block body_class %}{% endblock %}">
+{% with vue=request.resolver_match.url_name %}
+<div class="coque">
+  <!-- ============ Barre latérale ============ -->
+  <aside class="laterale" id="laterale" aria-label="Menu principal">
+    <div class="laterale-haut">
+      <a href="{% url 'accueil' %}" class="marque">
+        <span class="marque-titre">DSNT</span>
+        <span class="marque-logo">UIYA<small>Université internationale<br>de Yamoussoukro</small></span>
+      </a>
+      <button type="button" class="fermer-menu" id="fermer-menu" aria-label="Fermer le menu">{% include "billetterie/icone.html" with nom="fermer" %}</button>
+    </div>
+
+    <nav class="menu">
       {% if est_gerant %}
-        <a href="{% url 'suivi' %}" class="{% if page == 'suivi' %}actif{% endif %}">Suivi</a>
-        <a href="{% url 'importer' %}" class="{% if page == 'importer' or page == 'rapport_import' %}actif{% endif %}">Importer</a>
-        <a href="{% url 'envoi' %}" class="{% if page == 'envoi' %}actif{% endif %}">Envoi</a>
+      <a href="{% url 'tableau_de_bord' %}" class="{% if vue == 'tableau_de_bord' %}actif{% endif %}">{% include "billetterie/icone.html" with nom="tableau" %}<span>Tableau de bord</span></a>
+      <a href="{% url 'importer' %}" class="{% if vue == 'importer' or vue == 'rapport_import' %}actif{% endif %}">{% include "billetterie/icone.html" with nom="importer" %}<span>Importer</span></a>
+      <a href="{% url 'envoi' %}" class="{% if vue == 'envoi' %}actif{% endif %}">{% include "billetterie/icone.html" with nom="envoi" %}<span>Envoi</span></a>
+      <a href="{% url 'suivi' %}" class="{% if vue == 'suivi' %}actif{% endif %}">{% include "billetterie/icone.html" with nom="participants" %}<span>Participants</span></a>
+      <a href="{% url 'billet' %}" class="{% if vue == 'billet' %}actif{% endif %}">{% include "billetterie/icone.html" with nom="billet" %}<span>Aperçu du billet</span></a>
       {% endif %}
       {% if est_controleur %}
-        <a href="{% url 'scan' %}" class="{% if page == 'scan' %}actif{% endif %}">Scan</a>
+      <a href="{% url 'scan' %}" class="{% if vue == 'scan' %}actif{% endif %}">{% include "billetterie/icone.html" with nom="scan" %}<span>Scan</span></a>
       {% endif %}
-      {% if est_gerant %}<a href="{% url 'admin:index' %}">Admin</a>{% endif %}
-      <form method="post" action="{% url 'logout' %}">
-        {% csrf_token %}<button type="submit">Déconnexion</button>
-      </form>
-      <span class="qui">{{ user.username }}</span>
+      {% if est_gerant %}
+      <a href="{% url 'admin:index' %}">{% include "billetterie/icone.html" with nom="admin" %}<span>Admin</span></a>
+      {% endif %}
     </nav>
-    {% endif %}
-  </header>
-  {% endwith %}
 
-  <main>
-    {% if messages %}
-      <ul class="messages">
-        {% for message in messages %}<li class="message {{ message.tags }}">{{ message }}</li>{% endfor %}
-      </ul>
-    {% endif %}
-    {% block contenu %}{% endblock %}
-  </main>
-  {% block scripts %}{% endblock %}
+    <form method="post" action="{% url 'logout' %}" class="deconnexion">
+      {% csrf_token %}
+      <button type="submit">{% include "billetterie/icone.html" with nom="sortie" %}<span>Se déconnecter</span></button>
+    </form>
+  </aside>
+  <div class="voile" id="voile" hidden></div>
+
+  <!-- ============ Contenu ============ -->
+  <div class="zone">
+    <header class="barre-haut">
+      <button type="button" class="burger" id="ouvrir-menu" aria-label="Ouvrir le menu" aria-controls="laterale" aria-expanded="false">{% include "billetterie/icone.html" with nom="menu" %}</button>
+      {% if est_gerant %}
+      <form method="get" action="{% url 'suivi' %}" class="recherche" role="search">
+        {% include "billetterie/icone.html" with nom="recherche" %}
+        <input type="search" name="q" value="{{ request.GET.q|default:'' }}" placeholder="Rechercher un nom ou un email" aria-label="Rechercher un participant">
+      </form>
+      {% endif %}
+      <div class="utilisateur">
+        <span class="utilisateur-nom">{{ user.get_full_name|default:user.username }}</span>
+        <span class="utilisateur-role">{{ role_libelle }}</span>
+        <span class="avatar" aria-hidden="true">{{ user.username|slice:":1"|upper }}</span>
+      </div>
+    </header>
+
+    <main class="contenu-principal">
+      {% if messages %}
+        <ul class="messages">
+          {% for message in messages %}<li class="message {{ message.tags }}">{{ message }}</li>{% endfor %}
+        </ul>
+      {% endif %}
+      {% block contenu %}{% endblock %}
+    </main>
+  </div>
+</div>
+{% endwith %}
+<script src="{% static 'billetterie/js/menu.js' %}"></script>
+{% block scripts %}{% endblock %}
 </body>
 </html>

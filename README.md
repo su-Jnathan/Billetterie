@@ -71,6 +71,14 @@ les titres. Tout est dans `billetterie/static/billetterie/css/style.css`. Les po
 `billetterie/static/billetterie/fonts/` (licence SIL OFL 1.1, fichiers `OFL-*.txt`) : aucun appel à Google Fonts.
 Le vert et le rouge du résultat de scan sont des couleurs d'état, indépendantes de la charte.
 
+Mise en page des pages du gérant (`templates/billetterie/base.html`) : barre latérale fixe (menu burger sous 1100 px),
+barre supérieure avec recherche et rôle, contenu en cartes. Le **tableau de bord** (`/tableau-de-bord/`, page d'accueil
+du gérant) affiche les compteurs, la courbe des envois par jour (puis des entrées par heure le jour J), la répartition
+des statuts et l'avancement ; ses graphiques sont dessinés en SVG à partir de `/tableau-de-bord/donnees/` (JSON réservé
+au gérant, rafraîchi toutes les 30 s), sans bibliothèque externe. Couleurs de l'anneau validées pour les daltoniens :
+envoyé `#9f2640`, à envoyer `#a66a00`, rejeté `#00829b`. La date et les horaires viennent de `DATE_EVENEMENT_ISO`
+et `HORAIRES_EVENEMENT`. Connexion, scan et pages d'erreur gardent la mise en page simple (`base_simple.html`).
+
 Le billet envoyé par mail (`billetterie/templates/billetterie/mail/billet.html`) reprend le visuel du ticket en tableaux
 de 600 px. Les polices manuscrites n'y sont qu'un bonus (Apple Mail, iOS, chargées depuis `SITE_URL`) ; Gmail et Outlook
 affichent Georgia et Arial. Aperçu : page Suivi → « Aperçu du billet », ou bouton « Billet » d'un participant.

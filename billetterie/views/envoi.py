@@ -43,6 +43,7 @@ def etat_json():
         "reprise_auto": etat.reprise_auto,
         "quota_restant": service.quota_restant(),
         "limite": settings.BILLETTERIE["LIMITE_MAILS_JOUR"],
+        "gmail_configure": service.gmail_configure(),
         "maj": timezone.localtime(etat.mis_a_jour_le).strftime("%H:%M:%S") if etat.mis_a_jour_le else "",
         **stats,
     }
@@ -55,7 +56,7 @@ def envoi(request):
         "avertissements": verifier_modele(),
         "etat": etat_json(),
         "conf": settings.BILLETTERIE,
-        "gmail_configure": bool(settings.EMAIL_HOST_USER and settings.EMAIL_HOST_PASSWORD),
+        "gmail_configure": service.gmail_configure(),
     }
     return render(request, "billetterie/envoi.html", contexte)
 

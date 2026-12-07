@@ -1,0 +1,15 @@
+{% extends "billetterie/base.html" %}
+{% block titre %}Aperçu du billet{% endblock %}
+{% block contenu %}
+<section class="carte">
+  <h2>Aperçu du billet</h2>
+  {% if participant %}
+    <p>Billet de <strong>{{ participant.nom }}</strong> ({{ participant.email }}), tel qu'il est envoyé par mail.</p>
+  {% else %}
+    <p>Billet d'un participant fictif (son code est refusé au scan), tel qu'il est envoyé par mail.
+       Le bouton « Billet » d'une ligne de la page <a href="{% url 'suivi' %}">Participants</a> montre le billet réel du participant.</p>
+  {% endif %}
+  <iframe class="apercu-billet" title="Aperçu du billet"
+          src="{% url 'apercu_mail' %}{% if participant %}?participant={{ participant.pk }}{% endif %}"></iframe>
+</section>
+{% endblock %}

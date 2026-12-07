@@ -20,7 +20,7 @@
     $("nb-quota").textContent = e.quota_restant;
     $("alerte-quota").hidden = !e.reprise_auto;
     $("quota-attente").textContent = e.a_envoyer;
-    $("bouton-lancer").disabled = e.en_cours || e.a_envoyer === 0;
+    $("bouton-lancer").disabled = e.en_cours || e.a_envoyer === 0 || !e.gmail_configure;
     $("bouton-arreter").hidden = !e.en_cours;
   }
 

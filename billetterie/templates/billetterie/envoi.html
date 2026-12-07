@@ -22,7 +22,7 @@
          Pause de {{ conf.PAUSE_ENTRE_MAILS|floatformat:"0" }} s entre deux mails.</p>
       <form method="post" action="{% url 'lancer_envoi' %}">
         {% csrf_token %}
-        <button type="submit" id="bouton-lancer" {% if etat.en_cours or not etat.a_envoyer %}disabled{% endif %}>Envoyer les billets</button>
+        <button type="submit" id="bouton-lancer" {% if etat.en_cours or not etat.a_envoyer or not gmail_configure %}disabled{% endif %}>Envoyer les billets</button>
       </form>
       <form method="post" action="{% url 'arreter_envoi' %}">
         {% csrf_token %}

@@ -197,6 +197,30 @@ class QuotaTests(TestCase):
         self.assertEqual(service.quota_restant(), 1)
 
 
+@override_settings(EMAIL_BACKEND="django.core.mail.backends.smtp.EmailBackend", EMAIL_HOST_USER="",
+                   EMAIL_HOST_PASSWORD="")
+class GmailNonConfigureTests(TestCase):
+    def test_envoi_refuse_avec_message_clair(self):
+        creer_participants(2)
+        pret, message = service.preparer_envoi()
+        self.assertFalse(pret)
+        self.assertIn("n'est pas configuré", message)
+        self.assertFalse(EtatEnvoi.charger().en_cours)
+        with self.assertRaisesMessage(service.ErreurEnvoi, "n'est pas configuré"):
+            service.envoyer_test("chef@example.com")
+        with self.assertRaisesMessage(service.ErreurEnvoi, "n'est pas configuré"):
+            service.renvoyer_billet(Participant.objects.first())
+
+    def test_traduction_des_erreurs_smtp(self):
+        erreur_530 = smtplib.SMTPSenderRefused(530, b"5.7.0 Authentication Required.", "x@gmail.com")
+        self.assertIn("n'est pas configuré", service.message_erreur_smtp(erreur_530))
+        with override_settings(EMAIL_HOST_USER="b@gmail.com", EMAIL_HOST_PASSWORD="motdepasse"):
+            self.assertIn("mot de passe d'application", service.message_erreur_smtp(erreur_530))
+        refus = smtplib.SMTPDataError(552, b"5.7.0 Message rejected\nsuite")
+        self.assertEqual(service.message_erreur_smtp(refus), "Gmail a refusé l'envoi (code 552) : 5.7.0 Message rejected")
+        self.assertIn("Connexion au serveur Gmail impossible", service.message_erreur_smtp(ConnectionRefusedError()))
+
+
 @conf(LIMITE_MAILS_JOUR=500)
 class RenvoiTests(TestCase):
     def test_renvoyer_garde_le_meme_code(self):

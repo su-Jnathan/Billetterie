@@ -1,0 +1,100 @@
+{% extends "billetterie/base.html" %}
+{% load static %}
+{% block titre %}Tableau de bord{% endblock %}
+{% block contenu %}
+{{ donnees|json_script:"donnees-initiales" }}
+<div class="tableau-bord" id="tableau-bord" data-url="{% url 'donnees_tableau' %}">
+
+  <!-- ============ Colonne gauche (2/3) ============ -->
+  <div class="tb-colonne">
+    <div class="compteurs-3">
+      <div class="stat">
+        <span class="stat-icone">{% include "billetterie/icone.html" with nom="envoi" %}</span>
+        <div><div class="stat-libelle">Billets envoyés</div>
+          <div class="stat-valeur" data-compteur="envoyes">{{ donnees.compteurs.envoyes }}</div>
+          <div class="stat-detail">sur <span data-compteur="total">{{ donnees.compteurs.total }}</span> participants</div></div>
+      </div>
+      <div class="stat">
+        <span class="stat-icone">{% include "billetterie/icone.html" with nom="fermer" %}</span>
+        <div><div class="stat-libelle">Rejetés</div>
+          <div class="stat-valeur" data-compteur="rejetes">{{ donnees.compteurs.rejetes }}</div>
+          <div class="stat-detail"><a href="{% url 'suivi' %}?statut=rejete">Voir les adresses</a></div></div>
+      </div>
+      <div class="stat plein">
+        <span class="stat-icone">{% include "billetterie/icone.html" with nom="scan" %}</span>
+        <div><div class="stat-libelle">Entrés</div>
+          <div class="stat-valeur" data-compteur="entres">{{ donnees.compteurs.entres }}</div>
+          <div class="stat-detail">participants scannés</div></div>
+      </div>
+    </div>
+
+    <section class="carte graphique" aria-labelledby="titre-courbe">
+      <h2 id="titre-courbe">{{ donnees.courbe.titre }}</h2>
+      <div class="graphique-zone" id="zone-courbe" role="img" aria-label="{{ donnees.courbe.titre }}"></div>
+      <div class="info-bulle" id="bulle-courbe" hidden></div>
+      <details class="donnees-brutes">
+        <summary>Voir les données</summary>
+        <table><thead><tr><th>Période</th><th class="num">Nombre</th></tr></thead>
+          <tbody id="table-courbe">
+          {% for point in donnees.courbe.points %}<tr><td>{{ point.etiquette }}</td><td class="num">{{ point.valeur }}</td></tr>{% endfor %}
+          </tbody></table>
+      </details>
+    </section>
+
+    {% if calendrier %}
+    <section class="carte calendrier" aria-label="Date de l'événement">
+      <div class="calendrier-tete">
+        <h2>{{ calendrier.titre }}</h2>
+        <div class="rebours"><strong>{{ calendrier.rebours }}</strong><span>{{ calendrier.rebours_detail }}</span></div>
+      </div>
+      <ol class="semaine">
+        {% for jour in calendrier.jours %}
+        <li class="{% if jour.evenement %}evenement{% endif %}{% if jour.aujourdhui %} aujourdhui{% endif %}"
+            {% if jour.evenement %}aria-current="date"{% endif %}>
+          <span class="jour-nom">{{ jour.nom }}</span><span class="jour-num">{{ jour.numero }}</span>
+        </li>
+        {% endfor %}
+      </ol>
+      {% if calendrier.horaires %}
+      <ul class="horaires">
+        {% for libelle, heure in calendrier.horaires %}<li><span>{{ libelle }}</span><strong>{{ heure }}</strong></li>{% endfor %}
+      </ul>
+      {% endif %}
+    </section>
+    {% endif %}
+  </div>
+
+  <!-- ============ Colonne droite (1/3) ============ -->
+  <div class="tb-colonne">
+    <section class="carte" aria-labelledby="titre-anneau">
+      <h2 id="titre-anneau">Répartition des billets</h2>
+      <div class="anneau">
+        <div class="anneau-graphe" id="anneau" role="img" aria-label="Répartition des billets par statut"></div>
+        <ul class="legende" id="legende-anneau">
+          {% for s in donnees.repartition.segments %}
+          <li data-segment="{{ s.cle }}"><span class="puce {{ s.cle }}"></span><span class="legende-nom">{{ s.libelle }}</span><strong>{{ s.valeur }}</strong></li>
+          {% endfor %}
+        </ul>
+      </div>
+      <div class="info-bulle" id="bulle-anneau" hidden></div>
+    </section>
+
+    <section class="carte" aria-labelledby="titre-barres">
+      <h2 id="titre-barres">Avancement</h2>
+      <ul class="barres" id="barres">
+        {% for b in donnees.barres %}
+        <li data-barre="{{ b.cle }}">
+          <div class="barre-tete"><span>{{ b.libelle }}</span><strong>{{ b.valeur }} %</strong></div>
+          <div class="barre-piste" role="progressbar" aria-label="{{ b.libelle }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ b.valeur }}">
+            <div class="barre-remplie" style="width: {{ b.valeur }}%"></div>
+          </div>
+          <div class="barre-detail">{{ b.detail }}</div>
+        </li>
+        {% endfor %}
+      </ul>
+      <a class="bouton alt" href="{% url 'envoi' %}">Gérer l'envoi</a>
+    </section>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'billetterie/js/tableau.js' %}"></script>{% endblock %}
