@@ -73,6 +73,40 @@ def lire_participants(fichier):
         classeur.close()
 
 
+def _heure_locale(valeur):
+    from django.utils import timezone
+
+    return timezone.localtime(valeur).replace(tzinfo=None) if valeur else None
+
+
+def exporter_participants(participants):
+    """Liste des participants en .xlsx (sert aussi de liste de secours le jour J)."""
+    from ..models import formater_code
+
+    wb = Workbook(write_only=True)
+    ws = wb.create_sheet("Participants")
+    largeurs = [30, 36, 24, 12, 40, 18, 8, 18, 16]
+    for i, largeur in enumerate(largeurs):
+        ws.column_dimensions[chr(ord("A") + i)].width = largeur
+    ws.append(["Nom", "Email", "Code", "Statut mail", "Raison du rejet", "Envoyé le", "Entré", "Entré le",
+               "Scanné par"])
+    for p in participants.iterator(chunk_size=500):
+        ws.append([
+            p.nom,
+            p.email,
+            formater_code(p.code),
+            p.statut_affiche,
+            p.raison_rejet,
+            _heure_locale(p.envoye_le),
+            "oui" if p.entre_le else "non",
+            _heure_locale(p.entre_le),
+            p.scanne_par.username if p.scanne_par else "",
+        ])
+    tampon = BytesIO()
+    wb.save(tampon)
+    return tampon.getvalue()
+
+
 def modele_vide():
     """Modèle .xlsx vide à télécharger (colonnes Nom et Email)."""
     wb = Workbook()

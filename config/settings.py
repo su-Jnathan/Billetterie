@@ -188,6 +188,9 @@ if not DEBUG and not EN_TEST:
     SECURE_CONTENT_TYPE_NOSNIFF = True
     SECURE_REFERRER_POLICY = "same-origin"
 
+# Pas de « HSTS preload » : inscription quasi irréversible du domaine, à décider en connaissance de cause.
+SILENCED_SYSTEM_CHECKS = ["security.W021"]
+
 SESSION_COOKIE_AGE = 14 * 24 * 3600  # le contrôleur reste connecté le jour J
 
 LOGGING = {

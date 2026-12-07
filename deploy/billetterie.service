@@ -1,0 +1,16 @@
+# /etc/systemd/system/billetterie.service – serveur web (Gunicorn)
+[Unit]
+Description=Billetterie QR – Gunicorn
+After=network.target
+
+[Service]
+User=billetterie
+Group=www-data
+WorkingDirectory=/srv/billetterie/app
+ExecStart=/srv/billetterie/venv/bin/gunicorn config.wsgi:application -c deploy/gunicorn.conf.py
+Restart=always
+RestartSec=3
+UMask=0027
+
+[Install]
+WantedBy=multi-user.target
