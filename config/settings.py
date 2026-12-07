@@ -102,6 +102,12 @@ DATABASES = {
         },
     }
 }
+if EN_TEST:
+    # Base de test sur fichier (et non en mémoire) : mêmes verrous qu'en production,
+    # indispensable au test des scans simultanés depuis plusieurs téléphones.
+    import tempfile
+
+    DATABASES["default"]["TEST"] = {"NAME": str(Path(tempfile.gettempdir()) / "billetterie_test.sqlite3")}
 
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},

@@ -1,0 +1,35 @@
+{% extends "billetterie/base.html" %}
+{% load static %}
+{% block titre %}Scan – Billetterie QR{% endblock %}
+{% block head %}
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <meta name="theme-color" content="#111111">
+{% endblock %}
+{% block body_class %}scan-page{% endblock %}
+{% block main_class %}scan{% endblock %}
+{% block contenu %}
+<div id="scan" data-url-valider="{% url 'scan_valider' %}" data-url-compteur="{% url 'scan_compteur' %}">
+  <p class="scan-compteur">Entrées : <strong id="entrees">{{ entrees }}</strong> / {{ total }}</p>
+
+  <div id="lecteur"></div>
+  <p class="aide" id="etat-camera">Démarrage de la caméra…</p>
+
+  <form id="saisie" class="saisie" autocomplete="off">
+    <input type="text" id="code-saisi" name="code" placeholder="Code du billet (ex. ABCD-EFGH-…)"
+           inputmode="text" autocapitalize="characters" spellcheck="false" aria-label="Code du billet">
+    <button type="submit" class="bouton">Valider</button>
+  </form>
+  <p class="aide">Saisie manuelle si le QR code est abîmé ou l'écran illisible.</p>
+</div>
+
+<div id="resultat" class="resultat" role="alert" aria-live="assertive">
+  <div class="titre" id="resultat-titre"></div>
+  <div class="nom" id="resultat-nom"></div>
+  <div class="detail" id="resultat-detail"></div>
+  <div class="consigne">Touchez l'écran pour scanner le suivant</div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'billetterie/js/html5-qrcode.min.js' %}"></script>
+<script src="{% static 'billetterie/js/scan.js' %}"></script>
+{% endblock %}
