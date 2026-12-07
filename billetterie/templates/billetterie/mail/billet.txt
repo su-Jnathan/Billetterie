@@ -1,0 +1,14 @@
+Votre billet – {{ nom_evenement }}
+
+Bonjour {{ nom }},
+
+Voici votre billet.
+Date : {{ date_evenement }}
+Lieu : {{ lieu_evenement }}
+
+Présentez le QR code joint à ce mail à l'entrée, sur votre téléphone ou imprimé.
+Il n'est valable qu'une seule fois.
+
+Code du billet (en cas de QR code illisible) : {{ code }}
+
+Billet nominatif au nom de {{ nom }}. Une pièce d'identité peut vous être demandée.

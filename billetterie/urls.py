@@ -2,7 +2,7 @@ from django.shortcuts import render
 from django.urls import path
 
 from .permissions import controleur_requis, gerant_requis
-from .views import accueil, importer
+from .views import accueil, envoi, importer
 
 
 def _a_venir(titre, decorateur):
@@ -15,6 +15,8 @@ urlpatterns = [
     path("importer/", importer.importer, name="importer"),
     path("importer/modele.xlsx", importer.telecharger_modele, name="modele_import"),
     path("importer/<int:pk>/", importer.rapport_import, name="rapport_import"),
-    path("envoi/", _a_venir("Envoi", gerant_requis), name="envoi"),
+    path("envoi/", envoi.envoi, name="envoi"),
+    path("envoi/apercu/", envoi.apercu, name="apercu_mail"),
+    path("envoi/test/", envoi.envoyer_un_test, name="envoyer_test"),
     path("scan/", _a_venir("Scan", controleur_requis), name="scan"),
 ]

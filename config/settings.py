@@ -150,6 +150,9 @@ BILLETTERIE = {
     "IMAP_HOTE": env("IMAP_HOTE", "imap.gmail.com"),
     "REBONDS_INTERVALLE_MINUTES": env_int("REBONDS_INTERVALLE_MINUTES", 15),
     "DELAI_RECU_HEURES": 24,
+    # Chemins des fichiers du designer (vides = modèles fournis dans billetterie/templates/billetterie/mail/)
+    "MODELE_MAIL_HTML": env("MODELE_MAIL_HTML", ""),
+    "MODELE_MAIL_TEXTE": env("MODELE_MAIL_TEXTE", ""),
     "DOSSIER_SAUVEGARDES": BASE_DIR / "backups",
 }
 

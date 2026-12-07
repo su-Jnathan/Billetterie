@@ -1,0 +1,30 @@
+{% extends "billetterie/base.html" %}
+{% block titre %}Envoi des billets – Billetterie QR{% endblock %}
+{% block contenu %}
+<h1>Envoi des billets</h1>
+
+{% if not gmail_configure %}
+  <p class="message error">Le compte Gmail d'envoi n'est pas configuré : renseignez GMAIL_ADRESSE et GMAIL_MOT_DE_PASSE_APP dans le fichier .env.</p>
+{% endif %}
+{% for avertissement in avertissements %}
+  <p class="message warning">{{ avertissement }}</p>
+{% endfor %}
+
+{% block envoi_serie %}{% endblock %}
+
+<section class="carte">
+  <h2>1. Vérifier le mail</h2>
+  <p><a href="{% url 'apercu_mail' %}" target="_blank" rel="noopener">Voir l'aperçu du mail</a> (participant fictif).</p>
+  <p class="aide">Sujet : « {{ conf.SUJET_MAIL }} »{% if conf.REPLY_TO %} · Réponses vers {{ conf.REPLY_TO }}{% endif %}</p>
+</section>
+
+<section class="carte">
+  <h2>2. Envoyer un test</h2>
+  <p class="aide">Le mail de test porte un code fictif (refusé au scan). Faites un essai vers une adresse Gmail et une adresse iCloud.</p>
+  <form method="post" action="{% url 'envoyer_test' %}" class="actions">
+    {% csrf_token %}
+    <input type="email" name="adresse" value="{{ form_test.adresse.value|default:'' }}" required size="32">
+    <button type="submit" class="bouton">Envoyer un test</button>
+  </form>
+</section>
+{% endblock %}

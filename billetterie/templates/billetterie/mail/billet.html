@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="x-apple-disable-message-reformatting">
+<title>Votre billet – {{ nom_evenement }}</title>
+{% comment %}
+  MODÈLE PROVISOIRE – à remplacer par le fichier du designer.
+  Repères : nom, qr_code (balise img complète), code – entre doubles accolades.
+  Contraintes : ~600 px, tableaux, styles en ligne, pas de JavaScript, < 100 Ko,
+  infos importantes en texte, zone du QR code blanche d'au moins 200 × 200 px.
+{% endcomment %}
+</head>
+<body style="margin:0;padding:0;background-color:#f4f3ef;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f4f3ef;">
+  <tr>
+    <td align="center" style="padding:24px 12px;">
+      <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background-color:#ffffff;border-radius:8px;">
+        <tr>
+          <td style="padding:32px 32px 8px 32px;font-family:Arial,Helvetica,sans-serif;color:#1d1d1b;">
+            <p style="margin:0 0 4px 0;font-size:13px;letter-spacing:1px;text-transform:uppercase;color:#6b6a66;">Votre billet</p>
+            <h1 style="margin:0;font-size:26px;line-height:32px;font-weight:bold;color:#1d1d1b;">{{ nom_evenement }}</h1>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:8px 32px 0 32px;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:24px;color:#1d1d1b;">
+            <p style="margin:0 0 4px 0;"><strong>Date :</strong> {{ date_evenement }}</p>
+            <p style="margin:0;"><strong>Lieu :</strong> {{ lieu_evenement }}</p>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:24px 32px 0 32px;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:24px;color:#1d1d1b;">
+            <p style="margin:0;">Bonjour {{ nom }},</p>
+            <p style="margin:12px 0 0 0;">Voici votre billet. Présentez ce QR code à l'entrée, sur votre téléphone ou imprimé. Il n'est valable qu'une seule fois.</p>
+          </td>
+        </tr>
+        <tr>
+          <td align="center" style="padding:28px 32px 8px 32px;">
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="background-color:#ffffff;">
+              <tr><td align="center" style="padding:10px;background-color:#ffffff;">{{ qr_code }}</td></tr>
+            </table>
+          </td>
+        </tr>
+        <tr>
+          <td align="center" style="padding:0 32px 8px 32px;font-family:'Courier New',Courier,monospace;font-size:18px;letter-spacing:2px;color:#1d1d1b;">
+            {{ code }}
+          </td>
+        </tr>
+        <tr>
+          <td align="center" style="padding:0 32px 28px 32px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:20px;color:#6b6a66;">
+            Billet nominatif au nom de <strong style="color:#1d1d1b;">{{ nom }}</strong>. Une pièce d'identité peut vous être demandée.
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:16px 32px 28px 32px;border-top:1px solid #e2e0da;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:18px;color:#6b6a66;">
+            Le QR code est aussi joint à ce mail en image. Ne le partagez pas : seul le premier passage est accepté.
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
+</body>
+</html>
