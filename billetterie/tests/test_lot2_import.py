@@ -7,6 +7,8 @@ import tempfile
 from io import BytesIO
 from unittest import mock
 
+from django.conf import settings
+from django.core import mail
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from django.urls import reverse
@@ -167,6 +169,22 @@ class ImportTests(TestCase):
             html=True,
         )
         self.assertContains(r, "1 ajouté(s), 0 ignoré(s), 1 rejeté(s)")
+
+    def test_import_lance_l_envoi_des_billets(self, _dns):
+        """Les billets partent dès l'import, sans cliquer sur « Envoyer les billets »."""
+        self.client.force_login(self.gerant)
+        f = fichier_excel([("Alice", "alice@gmail.com"), ("Bob", "bob@example.com")])
+        r = self.client.post(reverse("importer"), {"fichier": f}, follow=True)
+        self.assertContains(r, "Envoi lancé : 2 billet(s)")
+        self.assertEqual(sorted(m.to[0] for m in mail.outbox), ["alice@gmail.com", "bob@example.com"])
+        self.assertFalse(Participant.objects.filter(statut_mail=Participant.StatutMail.A_ENVOYER).exists())
+
+    def test_envoi_automatique_desactivable(self, _dns):
+        self.client.force_login(self.gerant)
+        with override_settings(BILLETTERIE={**settings.BILLETTERIE, "ENVOI_AUTO_APRES_IMPORT": False}):
+            self.client.post(reverse("importer"), {"fichier": fichier_excel([("A", "a@gmail.com")])})
+        self.assertEqual(mail.outbox, [])
+        self.assertEqual(Participant.objects.get().statut_mail, Participant.StatutMail.A_ENVOYER)
 
     def test_page_import_hors_ligne_affiche_un_message(self, dns):
         dns.side_effect = dns_hors_ligne

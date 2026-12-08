@@ -33,7 +33,7 @@ python manage.py runserver        # site : http://localhost:8000
 python manage.py qcluster         # tâches de fond : envois, rebonds, sauvegardes
 ```
 
-Sans le second processus, le bouton « Envoyer les billets » met l'envoi en file d'attente sans l'exécuter.
+Sans le second processus, l'envoi (lancé après l'import ou par le bouton « Envoyer les billets ») reste en file d'attente sans s'exécuter.
 
 > **Windows** : si la protection « Dossiers contrôlés » de Windows Defender est active et que le projet est dans
 > `Documents`, Python ne peut pas y créer de dossiers. Placez l'environnement virtuel ailleurs
@@ -60,6 +60,7 @@ Pour tester avec un vrai téléphone en local, utilisez un tunnel HTTPS ou teste
 | `GMAIL_ADRESSE`, `GMAIL_MOT_DE_PASSE_APP`, `EXPEDITEUR_NOM` | expéditeur |
 | `REPLY_TO` | adresse de réponse (vide : les réponses arrivent sur le compte Gmail) |
 | `LIMITE_MAILS_JOUR`, `PAUSE_ENTRE_MAILS` | quota sur 24 h glissantes, pause entre deux mails (s) |
+| `ENVOI_AUTO_APRES_IMPORT` | `True` (défaut) : les billets partent dès l'import ; `False` : bouton « Envoyer les billets » |
 | `NOM_EVENEMENT`, `DATE_EVENEMENT`, `LIEU_EVENEMENT`, `SUJET_MAIL` | contenu du mail |
 | `MODELE_MAIL_HTML`, `MODELE_MAIL_TEXTE` | chemins des fichiers du designer (vides : modèles fournis) |
 | `IMAP_HOTE`, `REBONDS_INTERVALLE_MINUTES` | lecture des rebonds |
@@ -118,7 +119,7 @@ ou remplacez `billetterie/templates/billetterie/mail/billet.html` et `billet.txt
   domaines Apple acceptés). Réimporter un fichier complété n'ajoute que les nouvelles adresses.
   Sans accès au DNS, l'import s'arrête sans rien enregistrer.
 - **Code** : 16 caractères tirés par `secrets` (≈ 79 bits), sans caractères ambigus. Le QR code ne contient que ce code.
-- **Envoi** : tâche de fond django-q2, pause entre deux mails, statut « envoyé » posé après chaque mail.
+- **Envoi** : lancé automatiquement après chaque import qui ajoute des participants (ou par le bouton) ; tâche de fond django-q2, pause entre deux mails, statut « envoyé » posé après chaque mail.
   Limite Gmail calculée sur 24 h glissantes (journal) ; à la limite, arrêt propre puis reprise automatique.
 - **Rebonds** : lecture IMAP (lecture seule) toutes les 15 min, rapprochement par Message-ID ou adresse.
   « Envoyé » sans rebond depuis 24 h = « Reçu ».

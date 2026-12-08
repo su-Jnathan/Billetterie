@@ -163,6 +163,16 @@ def a_envoyer():
     return Participant.objects.filter(statut_mail=Participant.StatutMail.A_ENVOYER)
 
 
+def lancer_envoi():
+    """Pose le verrou et confie l'envoi en série à django-q2. Renvoie (lancé, message)."""
+    from django_q.tasks import async_task
+
+    pret, message = preparer_envoi()
+    if pret:
+        async_task("billetterie.tasks.envoyer_billets_en_attente", task_name="Envoi des billets")
+    return pret, message
+
+
 def preparer_envoi(automatique=False):
     """Pose le verrou d'envoi. Renvoie (True, message) si l'envoi peut démarrer."""
     if not gmail_configure():

@@ -150,6 +150,8 @@ BILLETTERIE = {
     "REPLY_TO": env("REPLY_TO", ""),
     "LIMITE_MAILS_JOUR": env_int("LIMITE_MAILS_JOUR", 500),
     "PAUSE_ENTRE_MAILS": float(env("PAUSE_ENTRE_MAILS", "5")),
+    # Envoi des billets lancé tout seul après chaque import qui ajoute des participants
+    "ENVOI_AUTO_APRES_IMPORT": env_bool("ENVOI_AUTO_APRES_IMPORT", True),
     "NOM_EVENEMENT": env("NOM_EVENEMENT", "Mon Événement"),
     "DATE_EVENEMENT": env("DATE_EVENEMENT", ""),
     "LIEU_EVENEMENT": env("LIEU_EVENEMENT", ""),

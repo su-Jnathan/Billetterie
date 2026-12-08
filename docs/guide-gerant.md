@@ -15,7 +15,9 @@ Connectez-vous sur le site avec votre compte gérant. Le menu donne accès à **
 - **ignorés** : adresses déjà présentes (ou en double dans le fichier) ;
 - **rejetés** : avec le numéro de ligne et la raison (adresse mal formée, domaine inexistant comme `gmial.com`…).
 
-Corrigez les lignes rejetées dans Excel puis réimportez. Si le message « Impossible de vérifier les domaines » s'affiche, la connexion Internet du serveur est coupée : rien n'a été importé, réessayez plus tard.
+**Les billets partent automatiquement** dès la fin de l'import, vers chaque nouveau participant : pas besoin de cliquer sur « Envoyer les billets » (suivez la progression sur la page **Envoi**). Faites donc le mail de test (étape 3) **avant** le premier import.
+
+Corrigez les lignes rejetées dans Excel puis réimportez : seuls les nouveaux participants reçoivent un billet. Si le message « Impossible de vérifier les domaines » s'affiche, la connexion Internet du serveur est coupée : rien n'a été importé, réessayez plus tard.
 
 ## 3. Vérifier et tester le mail
 
@@ -25,7 +27,7 @@ Page **Envoi** :
 
 ## 4. Envoyer les billets
 
-**Envoyer les billets** : le site envoie un billet à chaque participant « à envoyer », avec une pause entre deux mails. Vous pouvez fermer la page ; la barre de progression reprend quand vous revenez.
+L'envoi démarre tout seul après chaque import. Le bouton **Envoyer les billets** sert à le relancer (après un arrêt, une erreur ou si l'envoi automatique est désactivé) : le site envoie un billet à chaque participant « à envoyer », avec une pause entre deux mails. Vous pouvez fermer la page ; la barre de progression reprend quand vous revenez.
 
 - Limite Gmail (500 mails par 24 h pour un compte gratuit) : l'envoi s'arrête tout seul et **reprend automatiquement** dès que possible, sans jamais renvoyer un billet déjà parti.
 - **Arrêter l'envoi** est possible à tout moment ; relancez plus tard avec le même bouton.

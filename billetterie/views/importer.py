@@ -2,12 +2,14 @@
 import re
 
 from django import forms
+from django.conf import settings
 from django.contrib import messages
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 
 from ..models import Import
 from ..permissions import gerant_requis
+from ..services.envoi import lancer_envoi
 from ..services.excel import FichierInvalide, modele_vide
 from ..services.importation import importer_fichier
 from ..services.verification import VerificationImpossible
@@ -42,6 +44,9 @@ def importer(request):
                     request,
                     f"Import terminé : {imp.ajoutes} ajouté(s), {imp.ignores} ignoré(s), {imp.rejetes} rejeté(s).",
                 )
+                if imp.ajoutes and settings.BILLETTERIE["ENVOI_AUTO_APRES_IMPORT"]:
+                    lance, message = lancer_envoi()
+                    (messages.success if lance else messages.warning)(request, message)
                 return redirect("rapport_import", pk=imp.pk)
     else:
         form = FormulaireImport()

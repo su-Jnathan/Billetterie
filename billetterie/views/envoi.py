@@ -9,7 +9,6 @@ from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.clickjacking import xframe_options_sameorigin
 from django.views.decorators.http import require_POST
-from django_q.tasks import async_task
 
 from ..models import EtatEnvoi, Participant
 from ..permissions import gerant_requis
@@ -70,9 +69,8 @@ def progression(request):
 @gerant_requis
 @require_POST
 def lancer(request):
-    pret, message = service.preparer_envoi()
+    pret, message = service.lancer_envoi()
     if pret:
-        async_task("billetterie.tasks.envoyer_billets_en_attente", task_name="Envoi des billets")
         messages.success(request, message + " Vous pouvez continuer à utiliser le site pendant l'envoi.")
     else:
         messages.warning(request, message)
