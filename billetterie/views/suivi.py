@@ -1,4 +1,4 @@
-"""F5 – Tableau de suivi, export Excel, suppression d'un participant (gérant uniquement)."""
+"""F5 – Tableau de suivi, export Excel, suspension d'un participant (gérant uniquement)."""
 from datetime import timedelta
 
 from django.conf import settings
@@ -14,17 +14,17 @@ from django.views.decorators.http import require_POST
 from ..models import Participant
 from ..permissions import gerant_requis
 from ..services.excel import exporter_participants
-from ..services.importation import retablir_participant, supprimer_participant
+from ..services.importation import redonner_acces, suspendre_participant
 
 S = Participant.StatutMail
-ACTIF = Q(supprime_le__isnull=True)
+ACTIF = Q(suspendu_le__isnull=True)
 FILTRES_STATUT = {
     "a_envoyer": ("À envoyer", lambda limite: ACTIF & Q(statut_mail=S.A_ENVOYER)),
     "envoye": ("Envoyé (moins de 24 h)", lambda limite: ACTIF & Q(statut_mail=S.ENVOYE, envoye_le__gt=limite)),
     "recu": ("Reçu (envoyé, sans rebond depuis 24 h)",
              lambda limite: ACTIF & Q(statut_mail=S.ENVOYE, envoye_le__lte=limite)),
     "rejete": ("Rejeté", lambda limite: ACTIF & Q(statut_mail=S.REJETE)),
-    "supprime": ("Supprimé (accès retiré)", lambda limite: ~ACTIF),
+    "suspendu": ("Suspendu (accès retiré)", lambda limite: ~ACTIF),
 }
 FILTRES_ENTREE = {"oui": ("Entrés", Q(entre_le__isnull=False)), "non": ("Pas encore entrés", Q(entre_le__isnull=True))}
 PAR_PAGE = 100
@@ -56,7 +56,7 @@ def compteurs():
         rejetes=Count("pk", filter=Q(statut_mail=S.REJETE)),
         entres=Count("pk", filter=Q(entre_le__isnull=False)),
     )
-    c["supprimes"] = Participant.objects.exclude(ACTIF).count()
+    c["suspendus"] = Participant.objects.exclude(ACTIF).count()
     return c
 
 
@@ -105,25 +105,25 @@ def _retour(request):
 
 
 @gerant_requis
-def supprimer(request, pk):
-    """GET : page de confirmation. POST : retire l'accès (billet refusé au scan, plus aucun envoi)."""
+def suspendre(request, pk):
+    """GET : page de confirmation. POST : suspend l'accès (billet refusé au scan, plus aucun envoi)."""
     participant = get_object_or_404(Participant, pk=pk)
     if request.method != "POST":
-        return render(request, "billetterie/supprimer.html", {
+        return render(request, "billetterie/suspendre.html", {
             "participant": participant,
             "suivant": _suivant_interne(request, request.GET.get("suivant", "")),
         })
-    if supprimer_participant(participant, request.user):
-        messages.success(request, f"{participant.nom} a été supprimé : son billet sera refusé à l'entrée.")
+    if suspendre_participant(participant, request.user):
+        messages.success(request, f"{participant.nom} a son accès suspendu : son QR code sera refusé à l'entrée.")
     else:
-        messages.info(request, f"{participant.nom} était déjà supprimé.")
+        messages.info(request, f"{participant.nom} avait déjà son accès suspendu.")
     return _retour(request)
 
 
 @gerant_requis
 @require_POST
-def retablir(request, pk):
+def redonner(request, pk):
     participant = get_object_or_404(Participant, pk=pk)
-    if retablir_participant(participant, request.user):
-        messages.success(request, f"{participant.nom} a été rétabli : son billet (même code) est de nouveau valable.")
+    if redonner_acces(participant, request.user):
+        messages.success(request, f"{participant.nom} a de nouveau accès : son QR code (le même) est accepté à l'entrée.")
     return _retour(request)

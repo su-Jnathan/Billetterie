@@ -5,12 +5,12 @@ from .models import EtatEnvoi, Import, Journal, Participant
 
 @admin.register(Participant)
 class ParticipantAdmin(admin.ModelAdmin):
-    list_display = ("nom", "email", "statut_mail", "envoye_le", "entre_le", "scanne_par", "supprime_le")
-    list_filter = ("statut_mail", ("entre_le", admin.EmptyFieldListFilter), ("supprime_le", admin.EmptyFieldListFilter),
+    list_display = ("nom", "email", "statut_mail", "envoye_le", "entre_le", "scanne_par", "suspendu_le")
+    list_filter = ("statut_mail", ("entre_le", admin.EmptyFieldListFilter), ("suspendu_le", admin.EmptyFieldListFilter),
                    "import_origine")
     search_fields = ("nom", "email", "code")
-    readonly_fields = ("code", "envoye_le", "entre_le", "scanne_par", "import_origine", "supprime_le",
-                       "supprime_par", "cree_le")
+    readonly_fields = ("code", "envoye_le", "entre_le", "scanne_par", "import_origine", "suspendu_le",
+                       "suspendu_par", "cree_le")
     fields = (
         "nom",
         "email",
@@ -21,8 +21,8 @@ class ParticipantAdmin(admin.ModelAdmin):
         "entre_le",
         "scanne_par",
         "import_origine",
-        "supprime_le",
-        "supprime_par",
+        "suspendu_le",
+        "suspendu_par",
         "cree_le",
     )
     list_per_page = 100

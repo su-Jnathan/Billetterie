@@ -52,10 +52,10 @@ Page **Suivi** : tous les participants, avec filtres et recherche.
 **Adresse rejetée** : cliquez **Modifier**, corrigez l'email, enregistrez, puis **Renvoyer le billet** (le code reste le même).
 Un participant qui a perdu son mail : **Renvoyer le billet**.
 
-**Retirer l'accès à quelqu'un** : **Supprimer** sur sa ligne, puis confirmez. Son billet est refusé à l'entrée
-(le contrôleur voit « Billet annulé »), plus aucun mail ne lui est envoyé, et un réimport du fichier Excel ne le
-recrée pas. Il reste dans la liste avec le statut « Supprimé » (filtre « Supprimé ») : **Rétablir** rend
-son billet valable, avec le même code.
+**Suspendre l'accès de quelqu'un** : **Suspendre** sur sa ligne, puis confirmez. Son QR code est refusé à l'entrée
+(le contrôleur voit « Accès suspendu »), plus aucun mail ne lui est envoyé, et un réimport du fichier Excel ne le
+recrée pas. Il reste dans la liste avec le statut « Suspendu » (filtre « Suspendu »).
+**Redonner l'accès** : son QR code (le même) est de nouveau accepté à l'entrée, inutile de lui renvoyer le billet.
 
 ## 6. Avant le jour J
 

@@ -45,7 +45,7 @@ class SuiviTests(TestCase):
     def test_tableau_et_compteurs(self):
         r = self.client.get(reverse("suivi"))
         self.assertEqual(r.context["compteurs"],
-                         {"total": 4, "a_envoyer": 1, "envoyes": 2, "rejetes": 1, "entres": 1, "supprimes": 0})
+                         {"total": 4, "a_envoyer": 1, "envoyes": 2, "rejetes": 1, "entres": 1, "suspendus": 0})
         self.assertContains(r, "boîte mail inexistante")
         self.assertContains(r, '<span class="pastille recu">Reçu</span>', html=True)
         self.assertContains(r, "par porte1")

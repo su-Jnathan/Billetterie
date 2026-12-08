@@ -93,16 +93,16 @@ class Participant(models.Model):
         related_name="participants",
         verbose_name="import d'origine",
     )
-    # Suppression = billet annulé : la ligne reste pour que le scan refuse le billet
+    # Suspension = accès retiré, réversible : la ligne reste pour que le scan refuse le billet
     # et qu'un réimport du même email ne recrée pas la personne (ni ne lui renvoie de billet).
-    supprime_le = models.DateTimeField("supprimé le", null=True, blank=True, db_index=True)
-    supprime_par = models.ForeignKey(
+    suspendu_le = models.DateTimeField("suspendu le", null=True, blank=True, db_index=True)
+    suspendu_par = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,
         null=True,
         blank=True,
         related_name="+",
-        verbose_name="supprimé par",
+        verbose_name="suspendu par",
     )
     cree_le = models.DateTimeField("créé le", auto_now_add=True)
 
@@ -124,8 +124,8 @@ class Participant(models.Model):
         return formater_code(self.code)
 
     @property
-    def est_supprime(self):
-        return self.supprime_le is not None
+    def est_suspendu(self):
+        return self.suspendu_le is not None
 
     @property
     def est_entre(self):
@@ -141,8 +141,8 @@ class Participant(models.Model):
 
     @property
     def statut_affiche(self):
-        if self.est_supprime:
-            return "Supprimé"
+        if self.est_suspendu:
+            return "Suspendu"
         if self.est_recu:
             return "Reçu"
         return self.get_statut_mail_display()
@@ -152,8 +152,8 @@ class Journal(models.Model):
     class Action(models.TextChoices):
         IMPORT = "import", "Import"
         AJOUT = "ajout", "Ajout manuel"
-        SUPPRESSION = "suppression", "Participant supprimé"
-        RETABLISSEMENT = "retablissement", "Participant rétabli"
+        SUSPENSION = "suspension", "Accès suspendu"
+        RETABLISSEMENT = "retablissement", "Accès redonné"
         ENVOI = "envoi", "Envoi"
         ENVOI_ECHEC = "envoi_echec", "Échec d'envoi"
         ENVOI_TEST = "envoi_test", "Envoi de test"
@@ -163,7 +163,7 @@ class Journal(models.Model):
         SCAN_VALIDE = "scan_valide", "Scan valide"
         SCAN_DEJA_UTILISE = "scan_deja_utilise", "Scan : déjà utilisé"
         SCAN_INCONNU = "scan_inconnu", "Scan : billet inconnu"
-        SCAN_ANNULE = "scan_annule", "Scan : billet annulé"
+        SCAN_SUSPENDU = "scan_suspendu", "Scan : accès suspendu"
         CONNEXION_ECHEC = "connexion_echec", "Connexion refusée"
 
     horodatage = models.DateTimeField("date", auto_now_add=True, db_index=True)

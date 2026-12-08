@@ -116,7 +116,7 @@ ou remplacez `billetterie/templates/billetterie/mail/billet.html` et `billet.txt
 
 ## Fonctionnement
 
-- **Suppression d'un participant** (page Suivi, bouton « Supprimer » puis confirmation) : billet refusé au scan (« Billet annulé »), plus aucun envoi, réimport sans effet ; la ligne est gardée avec le statut « Supprimé » et peut être rétablie (même code). Inscrit au Journal.
+- **Suspension d'un participant** (page Suivi, bouton « Suspendre » puis confirmation) : QR code refusé au scan (« Accès suspendu »), plus aucun envoi, réimport sans effet ; statut « Suspendu ». « Redonner l'accès » rend le même QR code valable. Inscrit au Journal.
 - **Ajout manuel** (page Importer) : un participant à la fois, mêmes vérifications que l'import, adresse déjà inscrite refusée, inscrit au Journal (« Ajout manuel »).
 - **Import** : colonnes Nom / Email (casse et espaces ignorés). Adresses vérifiées (format + serveur de messagerie MX ;
   domaines Apple acceptés). Réimporter un fichier complété n'ajoute que les nouvelles adresses.

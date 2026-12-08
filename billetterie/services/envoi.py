@@ -128,8 +128,8 @@ def envoyer_billet(participant, connexion=None, action=Journal.Action.ENVOI, uti
 
 def renvoyer_billet(participant, utilisateur=None):
     """Bouton « Renvoyer le billet » : même code, à l'adresse actuelle du participant."""
-    if participant.est_supprime:
-        raise ErreurEnvoi("ce participant a été supprimé : rétablissez-le d'abord.")
+    if participant.est_suspendu:
+        raise ErreurEnvoi("l'accès de ce participant est suspendu : redonnez-lui l'accès d'abord.")
     if not gmail_configure():
         raise ErreurEnvoi(MESSAGE_GMAIL_NON_CONFIGURE)
     if quota_restant() <= 0:
@@ -162,7 +162,7 @@ def envoyer_test(destinataire, utilisateur=None):
 
 
 def a_envoyer():
-    return Participant.objects.filter(statut_mail=Participant.StatutMail.A_ENVOYER, supprime_le__isnull=True)
+    return Participant.objects.filter(statut_mail=Participant.StatutMail.A_ENVOYER, suspendu_le__isnull=True)
 
 
 def lancer_envoi():

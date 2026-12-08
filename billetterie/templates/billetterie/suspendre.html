@@ -1,22 +1,22 @@
 {% extends "billetterie/base.html" %}
-{% block titre %}Supprimer {{ participant.nom }}{% endblock %}
+{% block titre %}Suspendre {{ participant.nom }}{% endblock %}
 {% block contenu %}
-<form method="post" action="{% url 'supprimer_participant' participant.pk %}" class="carte" style="max-width:560px;margin:0 auto">
+<form method="post" action="{% url 'suspendre_participant' participant.pk %}" class="carte" style="max-width:560px;margin:0 auto">
   {% csrf_token %}
   <input type="hidden" name="suivant" value="{{ suivant }}">
-  <h2>Supprimer {{ participant.nom }} ?</h2>
+  <h2>Suspendre l'accès de {{ participant.nom }} ?</h2>
   <p><strong>{{ participant.nom }}</strong> · {{ participant.email }}<br>
      <span class="aide">Billet {{ participant.code_affiche }}</span></p>
   {% if participant.entre_le %}
   <p class="raison">Cette personne est déjà entrée le {{ participant.entre_le|date:"d/m à H:i" }}.</p>
   {% endif %}
   <ul>
-    <li>son billet sera <strong>refusé à l'entrée</strong> (« Billet annulé » au scan) ;</li>
+    <li>son QR code sera <strong>refusé à l'entrée</strong> (« Accès suspendu » au scan) ;</li>
     <li>plus aucun mail ne lui sera envoyé, même si son adresse est réimportée ;</li>
-    <li>elle reste visible dans le suivi, avec le statut « Supprimé », et peut être rétablie avec le même billet.</li>
+    <li>elle reste dans le suivi avec le statut « Suspendu » : « Redonner l'accès » rend son QR code valable à nouveau (le même, pas besoin de renvoyer le billet).</li>
   </ul>
   <p class="aide">Le billet déjà reçu par mail ne peut pas être repris : c'est le refus au scan qui l'empêche d'entrer.</p>
-  <button type="submit" class="danger">Supprimer et retirer l'accès</button>
+  <button type="submit" class="danger">Suspendre l'accès</button>
   <a class="bouton alt" href="{% if suivant %}{{ suivant }}{% else %}{% url 'suivi' %}{% endif %}">Annuler</a>
 </form>
 {% endblock %}

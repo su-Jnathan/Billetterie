@@ -1,4 +1,4 @@
-"""F1 – Import du fichier Excel des participants, ajout manuel et suppression d'un participant.
+"""F1 – Import du fichier Excel des participants, ajout manuel et suspension d'un participant.
 
 Ordre des opérations :
 1. lecture du fichier (colonnes Nom / Email) ;
@@ -120,8 +120,8 @@ def ajouter_participant(nom, email_brut, utilisateur):
         raise AjoutRefuse(f"Adresse refusée : {raison}.")
     with transaction.atomic():
         participant, cree = Participant.objects.get_or_create(email=email, defaults={"nom": nom})
-        if not cree and participant.est_supprime:
-            raise AjoutRefuse(f"{email} ({participant.nom}) a été supprimé : rétablissez-le depuis la page Suivi.")
+        if not cree and participant.est_suspendu:
+            raise AjoutRefuse(f"{email} ({participant.nom}) a son accès suspendu : redonnez-lui l'accès depuis la page Suivi.")
         if not cree:
             raise AjoutRefuse(f"{email} est déjà inscrit (au nom de {participant.nom}).")
         journaliser(Journal.Action.AJOUT, participant=participant, utilisateur=utilisateur,
@@ -129,30 +129,30 @@ def ajouter_participant(nom, email_brut, utilisateur):
     return participant
 
 
-def supprimer_participant(participant, utilisateur):
-    """Retire l'accès : le billet est refusé au scan et plus aucun mail ne part pour cette personne.
+def suspendre_participant(participant, utilisateur):
+    """Suspend l'accès : le billet est refusé au scan et plus aucun mail ne part pour cette personne.
 
     La ligne est gardée (et non effacée) : sinon un réimport du même fichier Excel la recréerait
     avec un nouveau billet, envoyé automatiquement.
     """
-    if participant.est_supprime:
+    if participant.est_suspendu:
         return False
     maintenant = timezone.now()
     with transaction.atomic():
-        Participant.objects.filter(pk=participant.pk).update(supprime_le=maintenant, supprime_par=utilisateur)
-        journaliser(Journal.Action.SUPPRESSION, participant=participant, utilisateur=utilisateur,
+        Participant.objects.filter(pk=participant.pk).update(suspendu_le=maintenant, suspendu_par=utilisateur)
+        journaliser(Journal.Action.SUSPENSION, participant=participant, utilisateur=utilisateur,
                     detail=f"{participant.nom} <{participant.email}>")
-    participant.supprime_le, participant.supprime_par = maintenant, utilisateur
+    participant.suspendu_le, participant.suspendu_par = maintenant, utilisateur
     return True
 
 
-def retablir_participant(participant, utilisateur):
-    """Annule une suppression : le même billet (même code) redevient valable."""
-    if not participant.est_supprime:
+def redonner_acces(participant, utilisateur):
+    """Redonne l'accès : le même billet (même code) redevient valable à l'entrée."""
+    if not participant.est_suspendu:
         return False
     with transaction.atomic():
-        Participant.objects.filter(pk=participant.pk).update(supprime_le=None, supprime_par=None)
+        Participant.objects.filter(pk=participant.pk).update(suspendu_le=None, suspendu_par=None)
         journaliser(Journal.Action.RETABLISSEMENT, participant=participant, utilisateur=utilisateur,
                     detail=f"{participant.nom} <{participant.email}>")
-    participant.supprime_le = participant.supprime_par = None
+    participant.suspendu_le = participant.suspendu_par = None
     return True

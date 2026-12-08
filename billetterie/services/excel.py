@@ -105,7 +105,7 @@ def exporter_participants(participants):
     for i, largeur in enumerate(largeurs):
         ws.column_dimensions[chr(ord("A") + i)].width = largeur
     ws.append(["Nom", "Email", "Code", "Statut mail", "Raison du rejet", "Envoyé le", "Entré", "Entré le",
-               "Scanné par", "Supprimé le"])
+               "Scanné par", "Suspendu le"])
     for p in participants.iterator(chunk_size=500):
         ws.append([_texte_sur(ws, v) for v in [
             p.nom,
@@ -117,7 +117,7 @@ def exporter_participants(participants):
             "oui" if p.entre_le else "non",
             _heure_locale(p.entre_le),
             p.scanne_par.username if p.scanne_par else "",
-            _heure_locale(p.supprime_le),
+            _heure_locale(p.suspendu_le),
         ]])
     tampon = BytesIO()
     wb.save(tampon)
