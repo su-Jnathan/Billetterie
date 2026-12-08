@@ -1,6 +1,6 @@
 from django.urls import path
 
-from .views import accueil, envoi, importer, scan, suivi, tableau
+from .views import accueil, envoi, importer, invitation, scan, suivi, tableau
 
 urlpatterns = [
     path("", accueil.accueil, name="accueil"),
@@ -22,6 +22,8 @@ urlpatterns = [
     path("participants/<int:pk>/renvoyer/", envoi.renvoyer, name="renvoyer_billet"),
     path("participants/<int:pk>/suspendre/", suivi.suspendre, name="suspendre_participant"),
     path("participants/<int:pk>/redonner-acces/", suivi.redonner, name="redonner_acces"),
+    # Public : invitation animée du participant (lien envoyé dans le mail)
+    path("invitation/<str:token>/", invitation.invitation, name="invitation"),
     # Contrôleur (et gérant)
     path("scan/", scan.scan, name="scan"),
     path("scan/valider/", scan.valider, name="scan_valider"),

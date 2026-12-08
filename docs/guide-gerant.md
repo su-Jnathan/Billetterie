@@ -52,6 +52,9 @@ Page **Suivi** : tous les participants, avec filtres et recherche.
 **Adresse rejetée** : cliquez **Modifier**, corrigez l'email, enregistrez, puis **Renvoyer le billet** (le code reste le même).
 Un participant qui a perdu son mail : **Renvoyer le billet**.
 
+**Invitation animée** : le bouton **Invitation animée** d'une ligne ouvre la page que le participant reçoit dans son mail
+(« Ouvrir mon invitation »). Elle se termine sur son billet et son QR code, accepté au scan comme celui du mail.
+
 **Suspendre l'accès de quelqu'un** : **Suspendre** sur sa ligne, puis confirmez. Son QR code est refusé à l'entrée
 (le contrôleur voit « Accès suspendu »), plus aucun mail ne lui est envoyé, et un réimport du fichier Excel ne le
 recrée pas. Il reste dans la liste avec le statut « Suspendu » (filtre « Suspendu »).

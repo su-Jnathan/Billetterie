@@ -1,0 +1,58 @@
+:root{--bordeaux:#6e1020;--creme:#f5f1e8;--nuit:#1c0408}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--nuit);overflow:hidden;
+  font-family:"Questrial","Century Gothic","Avenir Next","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+#stage{position:fixed;inset:0;overflow:hidden;background:var(--nuit);user-select:none;-webkit-user-select:none}
+.scene{position:absolute;inset:0;opacity:0;will-change:opacity}
+.scene-bg{position:absolute;inset:-60px;background-size:cover;background-position:center;filter:blur(40px) brightness(.55)}
+.world{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+.world>img{position:absolute;left:0;top:0;display:block}
+.env-titre{opacity:0}
+#scene-billet{background:var(--bg,#6e1020)}
+#scene-billet::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse at center,rgba(255,255,255,.10) 0,rgba(0,0,0,0) 45%,rgba(0,0,0,.45) 100%)}
+
+/* Lettre */
+.lettre-texte{position:absolute;left:0;top:0;width:1277px;height:820px;text-align:center;color:#2a2a2a;
+  -webkit-mask-image:linear-gradient(to bottom,#000 0,#000 calc(var(--p,0px) - 90px),transparent var(--p,0px));
+          mask-image:linear-gradient(to bottom,#000 0,#000 calc(var(--p,0px) - 90px),transparent var(--p,0px))}
+.lettre-texte p{position:absolute;left:0;right:0;margin:0}
+.l-dest{top:252px;font-size:35px;letter-spacing:.5px;color:#7a1426}
+.l-a{color:#a37a83}
+.l-corps{top:362px;font-size:36px;line-height:48.5px;padding:0 120px}
+.l-corps .g{color:#8f8f8f}
+.l-rdv{top:597px;font-size:28px;font-weight:700;color:#7a1426}
+.l-lieu{top:732px;font-size:27px;color:#8f8f8f;padding:0 140px}
+
+/* Billet */
+.billet{perspective:2200px;filter:drop-shadow(0 18px 30px rgba(0,0,0,.45))}
+.b-plie-g{left:0}.b-plie-d{left:1082px!important}
+.b-perso{position:absolute;left:0;top:0;width:1600px;height:605px;pointer-events:none}
+.b-qr{position:absolute;left:1247px;top:167px;width:191px;height:191px;padding:6px;background:#fff;border-radius:6px}
+.b-qr img{display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+.b-nom{position:absolute;left:1100px;top:466px;width:485px;margin:0;text-align:center;font:italic 30px/48px "Palatino Linotype","Book Antiqua",Palatino,Georgia,serif;
+  color:var(--bordeaux);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.volet{backface-visibility:hidden;-webkit-backface-visibility:hidden;will-change:transform}
+.v-centre-g{left:617px!important;transform-origin:0 50%}
+.v-centre-d{left:850px!important;transform-origin:100% 50%}
+.v-ext-g{left:0;transform-origin:0 50%}
+.v-ext-d{left:1090px!important;transform-origin:100% 50%}
+.b-couv-centre{position:absolute;left:612px;top:0;width:478px;height:605px;
+  background-position:-612px 0;background-size:1600px 605px}
+
+.voile{position:absolute;inset:0;background:#000;pointer-events:none;opacity:1}
+
+.btn-passer{position:absolute;top:max(14px,env(safe-area-inset-top));right:14px;z-index:5;border:1px solid rgba(255,255,255,.35);
+  background:rgba(0,0,0,.25);color:#f5f1e8;font:inherit;font-size:14px;padding:8px 14px;border-radius:999px;cursor:pointer;backdrop-filter:blur(4px)}
+.actions{position:absolute;left:0;right:0;bottom:0;z-index:5;padding:18px 16px max(22px,env(safe-area-inset-bottom));text-align:center;
+  opacity:0;transform:translateY(16px);transition:opacity .8s ease,transform .8s ease;pointer-events:none}
+.is-fini .actions{opacity:1;transform:none;pointer-events:auto}
+.is-fini .btn-passer{opacity:0;pointer-events:none}
+.actions-msg{margin:0 0 12px;color:#f1dfe2;font-size:15px}
+.actions-btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.btn{font:inherit;font-size:15px;padding:11px 18px;border-radius:999px;border:1px solid rgba(245,241,232,.6);background:transparent;color:var(--creme);
+  cursor:pointer;text-decoration:none}
+.btn-plein{background:var(--creme);color:var(--bordeaux);border-color:var(--creme);font-weight:700}
+.btn:focus-visible,.btn-passer:focus-visible{outline:2px solid #e8c37a;outline-offset:2px}
+.chargement{position:absolute;inset:0;display:none;align-items:center;justify-content:center;color:#e9d6d9;font-size:15px;letter-spacing:.3px}
+.is-loading .chargement{display:flex}

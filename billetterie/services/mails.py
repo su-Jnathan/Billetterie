@@ -7,13 +7,18 @@ Repères disponibles dans le modèle HTML (syntaxe des gabarits Django) :
     {{ qr_code_src }} uniquement la source de l'image du QR code
     {{ code }}       code du billet en texte (groupé par 4 : ABCD-EFGH-…)
     {{ nom_evenement }}, {{ date_evenement }}, {{ lieu_evenement }}, {{ site_url }}
+    {{ invitation_url }} URL absolue de la page « Votre invitation » du participant (/invitation/<code>/)
+    {{ gif_url }}    URL absolue du GIF de l'invitation (servi en static)
+
+Le modèle par défaut commence par le bloc « Invitation animée » (bloc_invitation_animee.html) :
+GIF cliquable et bouton « Ouvrir mon invitation ». Le GIF est chargé depuis SITE_URL, pas joint au mail.
 
 Mail volontairement sobre (délivrabilité) : un court texte, le billet, le QR code à 240 px.
 Seules les images réellement utilisées par le modèle sont intégrées au mail ; aucune autre pièce jointe.
 
 Structure MIME produite :
     multipart/related
-      multipart/alternative (texte brut + HTML)
+      multipart/alternative (texte brut + HTML, avec le lien de l'invitation)
       image/png  billet complet (Content-ID, inline)
       image/png  QR code seul, bordeaux sur blanc (Content-ID, inline)
 """
@@ -26,6 +31,8 @@ from django.conf import settings
 from django.core.mail import EmailMultiAlternatives
 from django.core.mail.message import SafeMIMEMultipart
 from django.template import Context, Engine
+from django.templatetags.static import static
+from django.urls import reverse
 from django.utils.html import format_html
 
 from ..models import Participant, formater_code, generer_code
@@ -37,7 +44,21 @@ TAILLE_MAX_HTML = 100 * 1024  # au-delà, Gmail coupe le mail (« Message tronqu
 QR_AFFICHE_PX = 240  # cahier des charges : 200 au moins ; lisible même quand le billet est réduit (téléphone)
 BILLET_AFFICHE_PX = 600  # largeur maximale du billet dans le mail
 
-_moteur = Engine(autoescape=True)
+GIF_INVITATION = "invitations/reveal/img/invitation-parrainage.gif"
+
+# Les {% include %} du modèle sont cherchés dans le dossier des modèles de mail.
+_moteur = Engine(dirs=[str(DOSSIER_MAIL)], autoescape=True)
+
+
+def url_absolue(chemin):
+    """URL absolue à partir d'un chemin du site (/invitation/…, /static/…), préfixée par SITE_URL."""
+    if chemin.startswith(("http://", "https://")):
+        return chemin
+    return settings.BILLETTERIE["SITE_URL"].rstrip("/") + "/" + chemin.lstrip("/")
+
+
+def url_invitation(participant):
+    return url_absolue(reverse("invitation", args=[participant.code]))
 
 
 def chemin_modele_html():
@@ -74,6 +95,8 @@ def _contexte(participant, qr_src, billet_src):
         "date_evenement": conf["DATE_EVENEMENT"],
         "lieu_evenement": conf["LIEU_EVENEMENT"],
         "site_url": conf["SITE_URL"],
+        "invitation_url": url_invitation(participant),
+        "gif_url": url_absolue(static(GIF_INVITATION)),
     }
 
 

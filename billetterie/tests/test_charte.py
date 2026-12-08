@@ -137,7 +137,11 @@ class GabaritMailTests(TestCase):
 
     def test_deux_images_integrees_avec_texte_alternatif(self):
         balises = re.findall(r"<img [^>]*>", self.html)
-        self.assertEqual(len(balises), 2)
+        integrees = [b for b in balises if 'src="cid:' in b]
+        self.assertEqual(len(integrees), 2)
         for balise in balises:
-            self.assertRegex(balise, r'src="cid:')
             self.assertRegex(balise, r'alt="[^"]+"')
+        # Seule autre image admise : le GIF de l'invitation animée, chargé depuis le site (pas joint au mail).
+        externes = [b for b in balises if b not in integrees]
+        self.assertEqual(len(externes), 1)
+        self.assertRegex(externes[0], r'src="https?://[^"]+/invitations/reveal/img/invitation-parrainage\.gif"')

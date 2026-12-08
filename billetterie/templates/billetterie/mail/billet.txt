@@ -1,6 +1,8 @@
 Bonjour {{ nom }},
 
 Voici votre billet pour {{ nom_evenement }}.
+
+Ouvrir mon invitation : {{ invitation_url }}
 {% if date_evenement %}Date : {{ date_evenement }}
 {% endif %}{% if lieu_evenement %}Lieu : {{ lieu_evenement }}
 {% endif %}

@@ -1,0 +1,90 @@
+{% load static %}{% comment %}
+  Page « Votre invitation » : rejoue l'animation (enveloppe, lettre, ouverture du billet)
+  puis affiche le billet personnel du participant avec son QR code.
+
+  Variables de contexte attendues :
+    nom_invite          Nom affiché sur la lettre et sur le billet (obligatoire)
+    qr_code_src         URL ou data URI (PNG/SVG) du QR code du billet, identique à celui du billet existant (obligatoire)
+    telechargement_url  Lien de téléchargement du billet (facultatif)
+    evenement_date      ex. « 18.12.2026 »        (facultatif, valeur par défaut ci-dessous)
+    evenement_heure     ex. « 18h30 »             (facultatif)
+    evenement_lieu      ex. « Haliat Parc ... »   (facultatif)
+{% endcomment %}<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#2b060c">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Votre invitation · Soirée de parrainage 2026</title>
+  <link rel="preload" as="image" href="{% static 'invitations/reveal/img/enveloppe-sans-titre.jpg' %}">
+  <link rel="stylesheet" href="{% static 'invitations/reveal/reveal.css' %}">
+</head>
+<body>
+  <main id="stage" class="is-loading" data-img="{% static 'invitations/reveal/img/' %}">
+
+    <!-- 1. Enveloppe -->
+    <section class="scene" id="scene-enveloppe" aria-hidden="true">
+      <div class="scene-bg" style="background-image:url('{% static 'invitations/reveal/img/enveloppe-sans-titre.jpg' %}')"></div>
+      <div class="world" data-w="1058" data-h="1600">
+        <img src="{% static 'invitations/reveal/img/enveloppe-sans-titre.jpg' %}" alt="" width="1058" height="1600">
+        <img class="env-titre" src="{% static 'invitations/reveal/img/enveloppe.jpg' %}" alt="" width="1058" height="1600">
+      </div>
+    </section>
+
+    <!-- 2. Lettre -->
+    <section class="scene" id="scene-lettre" aria-hidden="true">
+      <div class="scene-bg" style="background-image:url('{% static 'invitations/reveal/img/lettre.jpg' %}')"></div>
+      <div class="world" data-w="1277" data-h="1600">
+        <img src="{% static 'invitations/reveal/img/lettre.jpg' %}" alt="" width="1277" height="1600">
+        <div class="lettre-texte">
+          <p class="l-dest"><span class="l-a">À</span> {{ nom_invite }}</p>
+          <p class="l-corps"><span class="g">Nous avons</span> l'honneur <span class="g">de</span><br>
+            <span class="g">vous convier</span> à la cérémonie <span class="g">de</span><br>
+            <span class="g">parrainage</span> de la Promo 2026, où chaque<br>
+            nouvel <span class="g">étudiant</span> découvrira <span class="g">son parrain.</span></p>
+          <p class="l-rdv">Rendez-vous le {{ evenement_date|default:"18.12.2026" }} à {{ evenement_heure|default:"18h30" }}</p>
+          <p class="l-lieu">{{ evenement_lieu|default:"Haliat Parc Yamoussoukro, rue du Lycée scientifique" }}</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Billet (fermé, puis ouverture des volets) -->
+    <section class="scene" id="scene-billet">
+      <div class="world billet" data-w="1600" data-h="605">
+        <img class="b-base" src="{% static 'invitations/reveal/img/billet.jpg' %}" alt="Billet d'entrée de {{ nom_invite }}" width="1600" height="605">
+        <img class="b-plie b-plie-g" src="{% static 'invitations/reveal/img/plie-gauche.jpg' %}" alt="">
+        <img class="b-plie b-plie-d" src="{% static 'invitations/reveal/img/plie-droit.jpg' %}" alt="">
+        <div class="b-perso">
+          <div class="b-qr"><img src="{{ qr_code_src }}" alt="QR code du billet de {{ nom_invite }}"></div>
+          <p class="b-nom">{{ nom_invite }}</p>
+        </div>
+        <img class="volet v-centre-g" src="{% static 'invitations/reveal/img/volet-centre-gauche.jpg' %}" alt="">
+        <img class="volet v-centre-d" src="{% static 'invitations/reveal/img/volet-centre-droit.jpg' %}" alt="">
+        <div class="b-couv-centre"></div>
+        <img class="volet v-ext-g" src="{% static 'invitations/reveal/img/volet-ext-gauche.jpg' %}" alt="">
+        <img class="volet v-ext-d" src="{% static 'invitations/reveal/img/volet-ext-droit.jpg' %}" alt="">
+        <img class="b-ferme" src="{% static 'invitations/reveal/img/couverture-vierge.jpg' %}" alt="">
+        <img class="b-ferme b-ferme-motif" src="{% static 'invitations/reveal/img/couverture.jpg' %}" alt="">
+      </div>
+    </section>
+
+    <div class="voile"></div>
+
+    <button type="button" class="btn-passer" id="btn-passer">Passer&nbsp;›</button>
+
+    <nav class="actions" id="actions" aria-label="Mon billet">
+      <p class="actions-msg">Présentez ce QR code à l'entrée de la salle.</p>
+      <div class="actions-btns">
+        {% if telechargement_url %}<a class="btn btn-plein" href="{{ telechargement_url }}" download>Télécharger mon billet</a>{% endif %}
+        <button type="button" class="btn" id="btn-vue">Voir le billet entier</button>
+        <button type="button" class="btn" id="btn-rejouer">Revoir l'animation</button>
+      </div>
+    </nav>
+
+    <div class="chargement" aria-live="polite">Ouverture de votre invitation…</div>
+  </main>
+  <noscript><style>.scene{opacity:1!important}</style></noscript>
+  <script src="{% static 'invitations/reveal/reveal.js' %}" defer></script>
+</body>
+</html>

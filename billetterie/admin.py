@@ -1,11 +1,14 @@
 from django.contrib import admin
+from django.urls import reverse
+from django.utils.html import format_html
 
 from .models import EtatEnvoi, Import, Journal, Participant
 
 
 @admin.register(Participant)
 class ParticipantAdmin(admin.ModelAdmin):
-    list_display = ("nom", "email", "statut_mail", "envoye_le", "entre_le", "scanne_par", "suspendu_le")
+    list_display = ("nom", "email", "statut_mail", "envoye_le", "entre_le", "scanne_par", "suspendu_le",
+                    "invitation_animee")
     list_filter = ("statut_mail", ("entre_le", admin.EmptyFieldListFilter), ("suspendu_le", admin.EmptyFieldListFilter),
                    "import_origine")
     search_fields = ("nom", "email", "code")
@@ -26,6 +29,11 @@ class ParticipantAdmin(admin.ModelAdmin):
         "cree_le",
     )
     list_per_page = 100
+
+    @admin.display(description="Invitation animée")
+    def invitation_animee(self, obj):
+        return format_html('<a href="{}" target="_blank" rel="noopener noreferrer">Ouvrir</a>',
+                           reverse("invitation", args=[obj.code]))
 
 
 @admin.register(Import)

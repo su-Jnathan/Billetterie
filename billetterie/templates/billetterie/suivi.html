@@ -81,6 +81,7 @@
                   </form>
                   {% endif %}
                   <a class="bouton alt petit" href="{% url 'apercu_mail' %}?participant={{ p.pk }}" target="_blank" rel="noopener">Billet</a>
+                  <a class="bouton alt petit" href="{% url 'invitation' p.code %}" target="_blank" rel="noopener noreferrer">Invitation animée</a>
                   <a class="bouton alt petit" href="{% url 'admin:billetterie_participant_change' p.pk %}">Modifier</a>
                   <a class="bouton danger petit" href="{% url 'suspendre_participant' p.pk %}?suivant={{ url_courante|urlencode }}">Suspendre</a>
                   {% endif %}

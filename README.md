@@ -112,6 +112,7 @@ ou remplacez `billetterie/templates/billetterie/mail/billet.html` et `billet.txt
 
 ## Fonctionnement
 
+- **Invitation animée** : page publique `/invitation/<code>/` (sans connexion, `noindex`) qui rejoue l'animation enveloppe, lettre et billet, puis affiche le billet avec le nom et le QR code du participant, produit par `generer_qr_png` comme celui du mail. Le lien est le code du billet ; un code inconnu ou un accès suspendu donne une 404. Le mail commence par un bloc avec le GIF `invitations/reveal/img/invitation-parrainage.gif` et le bouton « Ouvrir mon invitation » (URL absolues construites avec `SITE_URL`, le GIF n'est pas joint). Lien « Invitation animée » sur chaque ligne de la page Participants et dans l'admin.
 - **Suspension d'un participant** (page Suivi, bouton « Suspendre » puis confirmation) : QR code refusé au scan (« Accès suspendu »), plus aucun envoi, réimport sans effet ; statut « Suspendu ». « Redonner l'accès » rend le même QR code valable. Inscrit au Journal.
 - **Ajout manuel** (page Importer) : un participant à la fois, mêmes vérifications que l'import, adresse déjà inscrite refusée, inscrit au Journal (« Ajout manuel »).
 - **Import** : colonnes Nom / Email (casse et espaces ignorés). Adresses vérifiées (format + serveur de messagerie MX ;
