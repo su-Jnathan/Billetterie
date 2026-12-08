@@ -20,7 +20,7 @@ from billetterie.tests.outils import (
 
 # Pages du gérant consultables en GET
 PAGES_GERANT = [
-    "tableau_de_bord", "donnees_tableau", "billet", "billet_image", "suivi", "exporter", "importer", "modele_import",
+    "billet", "billet_image", "suivi", "exporter", "importer", "modele_import",
     "envoi", "apercu_mail", "progression_envoi",
 ]
 # Actions du gérant (POST uniquement)
@@ -188,8 +188,6 @@ class EnTetes(TestCase):
         self.assertIn("script-src 'self'", r["Content-Security-Policy"])
 
     def test_json_non_mis_en_cache(self):
-        r = self.client.get(reverse("donnees_tableau"))
-        self.assertIn("no-store", r["Cache-Control"])
         self.client.force_login(creer_controleur())
         r = self.client.get(reverse("scan_compteur"))
         self.assertIn("no-store", r["Cache-Control"])

@@ -5,8 +5,6 @@ from .views import accueil, envoi, importer, scan, suivi, tableau
 urlpatterns = [
     path("", accueil.accueil, name="accueil"),
     # Gérant
-    path("tableau-de-bord/", tableau.tableau_de_bord, name="tableau_de_bord"),
-    path("tableau-de-bord/donnees/", tableau.donnees, name="donnees_tableau"),
     path("billet/", tableau.billet, name="billet"),
     path("billet/image.png", tableau.billet_image, name="billet_image"),
     path("suivi/", suivi.suivi, name="suivi"),

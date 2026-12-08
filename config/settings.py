@@ -156,9 +156,6 @@ BILLETTERIE = {
     "DATE_EVENEMENT": env("DATE_EVENEMENT", ""),
     "LIEU_EVENEMENT": env("LIEU_EVENEMENT", ""),
     "SUJET_MAIL": env("SUJET_MAIL", "Votre billet"),
-    # Date machine (AAAA-MM-JJ) et horaires de l'événement, pour le tableau de bord
-    "DATE_EVENEMENT_ISO": env("DATE_EVENEMENT_ISO", "2026-12-18"),
-    "HORAIRES_EVENEMENT": env("HORAIRES_EVENEMENT", "Parrainage=9H30,Soirée=18H30"),
     "IMAP_HOTE": env("IMAP_HOTE", "imap.gmail.com"),
     "REBONDS_INTERVALLE_MINUTES": env_int("REBONDS_INTERVALLE_MINUTES", 15),
     "DELAI_RECU_HEURES": 24,

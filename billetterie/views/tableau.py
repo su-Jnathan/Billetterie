@@ -1,27 +1,11 @@
-"""Tableau de bord du gérant, données JSON des graphiques, page d'aperçu du billet."""
-from django.http import HttpResponse, JsonResponse
+"""Page d'aperçu du billet (gérant)."""
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, render
 from django.views.decorators.cache import never_cache
 
 from ..models import Participant
 from ..permissions import gerant_requis
 from ..services.mails import billet_png_participant, participant_fictif
-from ..services.tableau import calendrier, donnees_tableau
-
-
-@gerant_requis
-def tableau_de_bord(request):
-    return render(request, "billetterie/tableau_de_bord.html", {
-        "donnees": donnees_tableau(),
-        "calendrier": calendrier(),
-    })
-
-
-@gerant_requis
-@never_cache
-def donnees(request):
-    """JSON des graphiques (réservé au gérant)."""
-    return JsonResponse(donnees_tableau())
 
 
 def _participant_demande(request):

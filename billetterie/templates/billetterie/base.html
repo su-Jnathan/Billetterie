@@ -25,7 +25,6 @@
 
     <nav class="menu">
       {% if est_gerant %}
-      <a href="{% url 'tableau_de_bord' %}" class="{% if vue == 'tableau_de_bord' %}actif{% endif %}">{% include "billetterie/icone.html" with nom="tableau" %}<span>Tableau de bord</span></a>
       <a href="{% url 'importer' %}" class="{% if vue == 'importer' or vue == 'rapport_import' %}actif{% endif %}">{% include "billetterie/icone.html" with nom="importer" %}<span>Importer</span></a>
       <a href="{% url 'envoi' %}" class="{% if vue == 'envoi' %}actif{% endif %}">{% include "billetterie/icone.html" with nom="envoi" %}<span>Envoi</span></a>
       <a href="{% url 'suivi' %}" class="{% if vue == 'suivi' %}actif{% endif %}">{% include "billetterie/icone.html" with nom="participants" %}<span>Participants</span></a>
