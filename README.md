@@ -118,6 +118,21 @@ ou remplacez `billetterie/templates/billetterie/mail/billet.html` et `billet.txt
 - **Journal** : imports, envois, rebonds et scans (admin → Journal).
 - **Sauvegarde** : chaque nuit dans `backups/` (`python manage.py sauvegarder_base` à la demande).
 
+## Sécurité
+
+- **Accès** : chaque page vérifie le rôle (`permissions.py`) ; le contrôleur n'a que le scan, un compte sans rôle n'a rien.
+- **Connexion** (`/connexion/` et `/admin/login/`, `billetterie/securite.py`) : 5 échecs pour un identifiant depuis
+  une même adresse IP en 15 min, ou 20 échecs depuis une même adresse, bloquent cette adresse 15 min. Les échecs sont
+  inscrits au Journal (« Connexion refusée », avec l'adresse IP). Nginx limite en plus ces pages à 10 requêtes/min par IP.
+- **En-têtes** : Content-Security-Policy (`script-src 'self'` : aucun script en ligne ni externe), X-Frame-Options,
+  nosniff, HSTS, cookies `Secure` + `HttpOnly` en production. L'aperçu du mail interdit tout script.
+- **Entrées** : formulaires protégés par CSRF, noms échappés partout (pages, mail, JSON lu en `textContent`),
+  export Excel sans formule possible (un nom « =… » reste du texte), import limité à 10 Mo et 20 000 lignes,
+  redirections internes uniquement.
+- **Données** : `.env`, base, sauvegardes et fichiers importés hors du dépôt Git et jamais servis par Nginx.
+- Vérifié avec `manage.py check --deploy`, `pip-audit` (dépendances) et `bandit` (code) ; tests dans
+  `billetterie/tests/test_securite.py`.
+
 ## Tests
 
 ```bash

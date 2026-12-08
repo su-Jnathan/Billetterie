@@ -38,6 +38,10 @@ sudo -u billetterie $PY manage.py creer_compte gerant --role gerant --email adre
 sudo -u billetterie $PY manage.py creer_compte porte1 --role controleur
 sudo -u billetterie $PY manage.py planifier_taches                     # rebonds 15 min, reprise envois, sauvegarde
 sudo -u billetterie $PY manage.py check --deploy
+# Données personnelles (base, sauvegardes, fichiers importés) : lisibles par le seul compte billetterie
+sudo -u billetterie mkdir -p backups media
+sudo chmod 700 /srv/billetterie/app/backups /srv/billetterie/app/media
+sudo chmod 600 /srv/billetterie/app/db.sqlite3
 ```
 
 ## 4. Services

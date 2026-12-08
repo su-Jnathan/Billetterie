@@ -68,6 +68,7 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "billetterie.securite.PolitiqueContenuMiddleware",
 ]
 
 ROOT_URLCONF = "config.urls"
@@ -195,6 +196,8 @@ if not DEBUG and not EN_TEST:
 SILENCED_SYSTEM_CHECKS = ["security.W021"]
 
 SESSION_COOKIE_AGE = 14 * 24 * 3600  # le contrôleur reste connecté le jour J
+CSRF_COOKIE_HTTPONLY = True  # le JavaScript lit le jeton dans la page, jamais dans le cookie
+SECURE_CROSS_ORIGIN_OPENER_POLICY = "same-origin"
 
 LOGGING = {
     "version": 1,

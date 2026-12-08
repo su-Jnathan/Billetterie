@@ -4,7 +4,13 @@
 <section class="carte centre">
   <h2 class="titre-carte">Connexion</h2>
   {% if form.errors %}
+    {% for erreur in form.non_field_errors.as_data %}{% if erreur.code == "bloque" %}
+    <p class="erreur-champ" role="alert">{{ erreur.message }}</p>
+    {% else %}
     <p class="erreur-champ" role="alert">Identifiant ou mot de passe incorrect.</p>
+    {% endif %}{% empty %}
+    <p class="erreur-champ" role="alert">Identifiant ou mot de passe incorrect.</p>
+    {% endfor %}
   {% endif %}
   {% if next and user.is_authenticated %}
     <p class="aide">Votre compte n'a pas accès à cette page. Connectez-vous avec un autre compte.</p>

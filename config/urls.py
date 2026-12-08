@@ -3,13 +3,15 @@ from django.contrib import admin
 from django.contrib.auth import views as auth_views
 from django.urls import include, path
 
+from billetterie.securite import FormulaireConnexion
+
 admin.site.site_header = "Billetterie QR – administration"
 admin.site.site_title = "Billetterie QR"
 admin.site.index_title = "Gestion"
 
 urlpatterns = [
     path("admin/", admin.site.urls),
-    path("connexion/", auth_views.LoginView.as_view(), name="login"),
+    path("connexion/", auth_views.LoginView.as_view(authentication_form=FormulaireConnexion), name="login"),
     path("deconnexion/", auth_views.LogoutView.as_view(), name="logout"),
     path("", include("billetterie.urls")),
 ]

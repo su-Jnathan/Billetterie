@@ -35,9 +35,9 @@ class ImportAdmin(admin.ModelAdmin):
 
 @admin.register(Journal)
 class JournalAdmin(admin.ModelAdmin):
-    list_display = ("horodatage", "action", "participant", "utilisateur", "code_scanne", "detail")
+    list_display = ("horodatage", "action", "participant", "utilisateur", "code_scanne", "adresse_ip", "detail")
     list_filter = ("action",)
-    search_fields = ("participant__nom", "participant__email", "code_scanne", "message_id", "detail")
+    search_fields = ("participant__nom", "participant__email", "code_scanne", "message_id", "detail", "adresse_ip")
     list_per_page = 200
 
     def has_add_permission(self, request):
@@ -56,3 +56,9 @@ class EtatEnvoiAdmin(admin.ModelAdmin):
 
     def has_add_permission(self, request):
         return False
+
+
+# Connexion à l'admin : même limite de tentatives que la page /connexion/.
+from .securite import FormulaireConnexionAdmin  # noqa: E402
+
+admin.site.login_form = FormulaireConnexionAdmin

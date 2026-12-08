@@ -6,6 +6,7 @@ from django.db.models import Count, Q
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.clickjacking import xframe_options_sameorigin
 from django.views.decorators.http import require_POST
 from django_q.tasks import async_task
@@ -97,7 +98,10 @@ def renvoyer(request, pk):
     else:
         messages.success(request, f"Billet renvoyé à {participant.email} (même code).")
     suivant = request.POST.get("suivant", "")
-    return redirect(suivant if suivant.startswith("/") and not suivant.startswith("//") else "suivi")
+    interne = suivant.startswith("/") and url_has_allowed_host_and_scheme(
+        suivant, allowed_hosts={request.get_host()}, require_https=request.is_secure()
+    )
+    return redirect(suivant if interne else "suivi")
 
 
 @gerant_requis

@@ -3,9 +3,11 @@ import unicodedata
 from io import BytesIO
 
 from openpyxl import Workbook, load_workbook
+from openpyxl.cell import WriteOnlyCell
 from openpyxl.styles import Font
 
 COLONNES_NOM = {"nom", "name", "nomcomplet", "nometprenom", "prenometnom"}
+LIGNES_MAX = 20_000  # garde-fou contre un fichier piégé (des millions de lignes vides compressées)
 COLONNES_EMAIL = {"email", "e-mail", "mail", "courriel", "adressemail", "adresseemail", "adressee-mail"}
 
 
@@ -67,6 +69,10 @@ def lire_participants(fichier):
             email = _texte(valeurs[col_email])
             if not nom and not email:
                 continue
+            if len(resultat) >= LIGNES_MAX:
+                raise FichierInvalide(
+                    f"Fichier trop long : {LIGNES_MAX} lignes maximum. Découpez-le en plusieurs fichiers."
+                )
             resultat.append((numero, nom, email))
         return resultat
     finally:
@@ -77,6 +83,16 @@ def _heure_locale(valeur):
     from django.utils import timezone
 
     return timezone.localtime(valeur).replace(tzinfo=None) if valeur else None
+
+
+def _texte_sur(ws, valeur):
+    """Cellule de texte, jamais interprétée comme une formule : un nom comme « =HYPERLINK(…) »
+    reste du texte dans Excel (injection de formule, CWE-1236)."""
+    if not isinstance(valeur, str):
+        return valeur
+    cellule = WriteOnlyCell(ws, value=valeur)
+    cellule.data_type = "s"
+    return cellule
 
 
 def exporter_participants(participants):
@@ -91,7 +107,7 @@ def exporter_participants(participants):
     ws.append(["Nom", "Email", "Code", "Statut mail", "Raison du rejet", "Envoyé le", "Entré", "Entré le",
                "Scanné par"])
     for p in participants.iterator(chunk_size=500):
-        ws.append([
+        ws.append([_texte_sur(ws, v) for v in [
             p.nom,
             p.email,
             formater_code(p.code),
@@ -101,7 +117,7 @@ def exporter_participants(participants):
             "oui" if p.entre_le else "non",
             _heure_locale(p.entre_le),
             p.scanne_par.username if p.scanne_par else "",
-        ])
+        ]])
     tampon = BytesIO()
     wb.save(tampon)
     return tampon.getvalue()

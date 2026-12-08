@@ -143,6 +143,7 @@ class Journal(models.Model):
         SCAN_VALIDE = "scan_valide", "Scan valide"
         SCAN_DEJA_UTILISE = "scan_deja_utilise", "Scan : déjà utilisé"
         SCAN_INCONNU = "scan_inconnu", "Scan : billet inconnu"
+        CONNEXION_ECHEC = "connexion_echec", "Connexion refusée"
 
     horodatage = models.DateTimeField("date", auto_now_add=True, db_index=True)
     action = models.CharField("action", max_length=20, choices=Action.choices, db_index=True)
@@ -155,6 +156,7 @@ class Journal(models.Model):
     code_scanne = models.CharField("code scanné", max_length=64, blank=True)
     message_id = models.CharField("Message-ID", max_length=255, blank=True, db_index=True)
     detail = models.TextField("détail", blank=True)
+    adresse_ip = models.GenericIPAddressField("adresse IP", null=True, blank=True)
 
     class Meta:
         verbose_name = "entrée du journal"
