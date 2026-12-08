@@ -192,8 +192,7 @@ body.tableau { background: var(--bord); color: var(--ink); }
   padding: 26px 18px 22px; background: var(--bord); color: var(--creme); overflow-y: auto; }
 .laterale-haut { display: flex; align-items: flex-start; justify-content: space-between; }
 .marque { display: block; text-decoration: none; color: var(--creme); padding: 0 8px; }
-.marque-titre { display: block; font: 400 44px/1.1 var(--titre); white-space: nowrap; }
-.marque-logo { display: block; width: 91px; height: auto; margin-top: 10px;
+.marque-logo { display: block; width: 91px; height: auto;
   filter: drop-shadow(0 3px 6px rgba(0, 0, 0, .35)); }
 .fermer-menu { display: none; }
 
