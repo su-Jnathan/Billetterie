@@ -85,7 +85,7 @@ un **PNG 1600 × 600 (8:3)** dessiné avec Pillow et les polices de `static/` (`
 affiché sur la page **Aperçu du billet** (`/billet/`, image `/billet/image.png`).
 
 Le **mail** (`templates/billetterie/mail/billet.html`) est volontairement sobre, pour la délivrabilité : un court texte
-(nom, date, lieu), le billet en **une image** (600 px de large au plus), puis le **QR code seul à 200 px** (sur un
+(nom, date, lieu), le billet en **une image** (600 px de large au plus), puis le **QR code seul à 240 px** (sur un
 téléphone, le QR du billet réduit ne mesure plus qu'environ 1 cm et ne se lit pas), et le code en clair. Les deux
 images sont intégrées au corps (`Content-Disposition: inline`, `Content-ID`) ; aucune autre pièce jointe. Une version
 texte (`billet.txt`) reprend les mêmes informations et le code. Le sceau est `static/billetterie/mail/sceau.png`.
@@ -100,7 +100,7 @@ Le designer livre un fichier HTML (et une version texte). Repères à placer :
 | `{{ nom }}` | nom du participant |
 | `{{ billet }}` | balise `<img>` complète du billet (PNG 1600 × 600 affiché sur 600 px au plus, intégré au mail) |
 | `{{ billet_src }}` | source seule de l'image du billet |
-| `{{ qr_code }}` | balise `<img>` complète du QR code seul (200 × 200 px, intégré au mail) |
+| `{{ qr_code }}` | balise `<img>` complète du QR code seul (240 × 240 px, intégré au mail) |
 | `{{ qr_code_src }}` | si le designer écrit sa propre balise : `<img src="{{ qr_code_src }}" …>` |
 | `{{ code }}` | code du billet en texte (`ABCD-EFGH-JKMN-PQRS`) |
 | `{{ nom_evenement }}`, `{{ date_evenement }}`, `{{ lieu_evenement }}`, `{{ site_url }}` | réglages du `.env` |

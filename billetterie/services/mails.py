@@ -3,12 +3,12 @@
 Repères disponibles dans le modèle HTML (syntaxe des gabarits Django) :
     {{ billet }}     balise <img> complète du billet (PNG 1600 × 600 affiché sur 600 px au plus)
     {{ billet_src }} uniquement la source de l'image du billet (« cid:… »)
-    {{ qr_code }}    balise <img> complète du QR code seul (200 × 200 px)
+    {{ qr_code }}    balise <img> complète du QR code seul (240 × 240 px)
     {{ qr_code_src }} uniquement la source de l'image du QR code
     {{ code }}       code du billet en texte (groupé par 4 : ABCD-EFGH-…)
     {{ nom_evenement }}, {{ date_evenement }}, {{ lieu_evenement }}, {{ site_url }}
 
-Mail volontairement sobre (délivrabilité) : un court texte, le billet, le QR code à 200 px.
+Mail volontairement sobre (délivrabilité) : un court texte, le billet, le QR code à 240 px.
 Seules les images réellement utilisées par le modèle sont intégrées au mail ; aucune autre pièce jointe.
 
 Structure MIME produite :
@@ -34,7 +34,7 @@ from .images_billet import BILLET_H, BILLET_L, billet_png
 
 DOSSIER_MAIL = Path(__file__).resolve().parent.parent / "templates" / "billetterie" / "mail"
 TAILLE_MAX_HTML = 100 * 1024  # au-delà, Gmail coupe le mail (« Message tronqué »)
-QR_AFFICHE_PX = 200  # minimum du cahier des charges : lisible même quand le billet est réduit (téléphone)
+QR_AFFICHE_PX = 240  # cahier des charges : 200 au moins ; lisible même quand le billet est réduit (téléphone)
 BILLET_AFFICHE_PX = 600  # largeur maximale du billet dans le mail
 
 _moteur = Engine(autoescape=True)

@@ -39,7 +39,7 @@ TENUE = "Tenue élégante exigée"
 
 # Billet complet (repères mesurés sur la maquette 1600 × 605)
 BILLET_L, BILLET_H = 1600, 600
-QR_MODULE_PX = 8  # 29 modules × 8 = 232 px dans le PNG
+QR_MODULE_PX = 9  # 29 modules × 9 = 261 px dans le PNG
 
 
 @lru_cache(maxsize=128)
@@ -195,7 +195,7 @@ TALON_CENTRE = 1344
 def position_qr(code):
     """Coin haut gauche du QR code (zone de silence comprise) dans le billet PNG."""
     cote = qr_px_dans_billet(code)
-    return round(TALON_CENTRE - cote / 2), round(_y(262) - cote / 2)
+    return round(TALON_CENTRE - cote / 2), round(_y(258) - cote / 2)
 
 
 def billet_png(nom, code_affiche, code):
@@ -255,7 +255,7 @@ def billet_png(nom, code_affiche, code):
     t.equerres(qx - 9, qy - 9, qx + qr.width + 9, qy + qr.height + 9, 36, 5)
 
     consigne = _police("poppins", 14)
-    y_consigne = qy + qr.height + 34
+    y_consigne = qy + qr.height + 30
     t.texte(tc, y_consigne, CONSIGNE[0], consigne)
     t.texte(tc, y_consigne + 16, CONSIGNE[1], consigne)
     discret = f"{nom} · {code_affiche}"
