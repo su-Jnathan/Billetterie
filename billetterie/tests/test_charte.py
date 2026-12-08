@@ -108,7 +108,7 @@ class GabaritMailTests(TestCase):
         bas = self.html.lower()
         for interdit in ("display:flex", "display: flex", "::before", "::after", "gradient", "<script", "writing-mode"):
             self.assertNotIn(interdit, bas, interdit)
-        self.assertIn('width="600"', self.html)
+        self.assertIn('width="700"', self.html)  # ≈ 2:1 pour loger le QR de 200 px (choix validé)
         self.assertIn('role="presentation"', self.html)
         self.assertLess(len(self.html.encode("utf-8")), 100 * 1024)
 
@@ -124,17 +124,35 @@ class GabaritMailTests(TestCase):
         self.assertGreaterEqual(QR_AFFICHE_PX, 200)
         img = re.search(r'<img src="cid:[^"]+"[^>]*alt="QR code[^>]*>', self.html).group(0)
         self.assertIn(f'width="{QR_AFFICHE_PX}"', img)
-        # La cellule du QR code est blanche et ne contient que l'image
-        cellule = re.search(r'<td align="center" bgcolor="#ffffff"[^>]*>(.*?)</td>', self.html, re.S).group(1)
+        # La cellule du QR code ne contient que l'image (rien par-dessus), sur la crème du billet
+        cellule = re.search(r'<td [^>]*class="zone-qr"[^>]*>(.*?)</td>', self.html, re.S).group(1)
         self.assertEqual(cellule.strip(), img)
-        self.assertEqual(self.html.count("border-top:4px solid #6e1020;border-left"), 1)  # équerres bordeaux autour
+        self.assertIn("background:#f5f1ea", img)
+        # Équerres bordeaux autour : bandes du haut et du bas, côtés gauche et droit
+        for repere in ("equerres-haut", "equerres-bas", "equerres-gauche", "equerres-droite"):
+            self.assertIn(f'src="cid:{repere}@billetterie"', self.html)
+
+    def test_mobile_talon_sous_le_corps(self):
+        self.assertIn("@media only screen and (max-width: 619px)", self.html)
+        self.assertIn("td.col { display: block !important;", self.html)
+        self.assertIn('class="col col-talon"', self.html)
+        # Le QR garde ses 200 px : il n'a pas la classe des images qui s'adaptent à la largeur
+        img = re.search(r'<img src="cid:[^"]+"[^>]*alt="QR code[^>]*>', self.html).group(0)
+        self.assertNotIn("fluide", img)
+
+    def test_colonnes_et_hauteurs(self):
+        """Largeurs des colonnes = 700 px ; dans le corps et le talon, la somme des hauteurs fait 360 px."""
+        from billetterie.services.images_billet import MAIL_COLONNES, MAIL_H
+        self.assertEqual(sum(MAIL_COLONNES.values()), 700)
+        self.assertEqual(MAIL_H, 360)
 
     def test_polices_manuscrites_avec_repli(self):
-        self.assertIn("'Pinyon Script',Georgia,'Times New Roman',serif", self.html)
         self.assertIn("'Poppins',Arial,Helvetica,sans-serif", self.html)
-        # QR code + 4 images du billet, toutes intégrées au mail (aucune image distante) et avec un texte alternatif
+        # Les textes manuscrits sont des images (Pinyon Script et Great Vibes ne s'affichent pas dans Gmail)
+        self.assertNotIn("Pinyon", self.html)
+        # QR code + 13 images du billet, toutes intégrées au mail (aucune image distante) et avec un texte alternatif
         balises = re.findall(r"<img [^>]*>", self.html)
-        self.assertEqual(len(balises), 5)
+        self.assertEqual(len(balises), 14)
         for balise in balises:
             self.assertRegex(balise, r'src="cid:')
             self.assertIn("alt=", balise)

@@ -13,7 +13,7 @@ from django.urls import reverse
 from PIL import Image
 
 from billetterie.models import Journal, Participant, formater_code
-from billetterie.services.billets import MARGE_MODULES, TAILLE_MIN_PX, generer_qr_png
+from billetterie.services.billets import FOND_CREME, MARGE_MODULES, TAILLE_MIN_PX, generer_qr_png
 from billetterie.services.mails import construire_message, verifier_modele
 
 from .outils import creer_controleur, creer_gerant, creer_roles
@@ -81,14 +81,16 @@ class MailTests(TestCase):
         self.assertEqual(image_integree.get_content_type(), "image/png")
         self.assertIn(f'src="cid:{cid}"', html.get_content())
         # Images du billet (filières, sceau, icônes) : intégrées et toutes utilisées par le HTML
-        self.assertEqual(len(images_billet), 4)
+        self.assertEqual(len(images_billet), 13)
         for image in images_billet:
             self.assertEqual(image.get_content_type(), "image/png")
             self.assertEqual(image.get_content_disposition(), "inline")
             self.assertIn(f'src="cid:{image["Content-ID"].strip("<>")}"', html.get_content())
+        self.assertEqual(image_integree.get_content(), generer_qr_png(self.p.code, FOND_CREME))
+        # Pièce jointe : le billet complet (1600 × 600), QR code compris
         self.assertEqual(piece_jointe.get_content_type(), "image/png")
         self.assertEqual(piece_jointe.get_content_disposition(), "attachment")
-        self.assertEqual(piece_jointe.get_content(), generer_qr_png(self.p.code))
+        self.assertEqual(Image.open(BytesIO(piece_jointe.get_content())).size, (1600, 600))
 
         # Nom (échappé en HTML) et code dans les deux versions
         self.assertIn("Léa &lt;Dupont&gt;", html.get_content())
@@ -166,3 +168,39 @@ class PageEnvoiTests(TestCase):
         self.client.force_login(creer_controleur())
         self.assertEqual(self.client.post(reverse("envoyer_test"), {"adresse": "x@example.com"}).status_code, 403)
         self.assertEqual(len(mail.outbox), 0)
+
+
+class BilletPngTests(TestCase):
+    """Billet joint au mail et affiché sur /billet/ : format de la maquette, QR code lisible et exact."""
+
+    CODE = "ABCDEFGHJKMNPQRS"
+
+    def _billet(self):
+        from billetterie.services.images_billet import billet_png
+
+        return Image.open(BytesIO(billet_png("Awa Koné", formater_code(self.CODE), self.CODE))).convert("L")
+
+    def test_format_8_3(self):
+        self.assertEqual(self._billet().size, (1600, 600))
+
+    def test_qr_au_moins_200_px_et_encode_uniquement_le_code(self):
+        """Repère le QR dans le billet et compare chaque module à un QR code ne contenant que le code."""
+        from billetterie.services.images_billet import QR_MODULE_PX, position_qr, qr_px_dans_billet
+
+        image = self._billet()
+        cote = qr_px_dans_billet(self.CODE)
+        self.assertGreaterEqual(cote, TAILLE_MIN_PX)
+        attendu = qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_M, border=0)
+        attendu.add_data(self.CODE)
+        attendu.make(fit=True)
+        n = attendu.modules_count
+        qx, qy = position_qr(self.CODE)
+        self.assertTrue(1082 < qx and qx + cote < 1600 and 100 < qy and qy + cote < 400)  # dans le talon
+        x0, y0 = qx + MARGE_MODULES * QR_MODULE_PX, qy + MARGE_MODULES * QR_MODULE_PX
+        for (x, y) in ((qx + 2, qy + 2), (qx + cote - 3, qy + cote - 3)):
+            self.assertGreater(image.getpixel((x, y)), 200)  # zone de silence claire (crème)
+        for ligne in range(n):
+            for col in range(n):
+                x = x0 + col * QR_MODULE_PX + QR_MODULE_PX // 2
+                y = y0 + ligne * QR_MODULE_PX + QR_MODULE_PX // 2
+                self.assertEqual(image.getpixel((x, y)) < 128, attendu.modules[ligne][col], (ligne, col))

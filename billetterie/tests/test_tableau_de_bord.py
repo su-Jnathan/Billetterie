@@ -7,6 +7,10 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
+from io import BytesIO
+
+from PIL import Image
+
 from billetterie.models import Journal, Participant
 from billetterie.services.scan import valider_billet
 from billetterie.services.tableau import calendrier, courbe, donnees_tableau
@@ -123,7 +127,11 @@ class PagesTableauTests(TestCase):
         self.client.force_login(self.gerant)
         p = Participant.objects.create(nom="Awa", email="awa@example.com")
         r = self.client.get(reverse("billet"), {"participant": p.pk})
-        self.assertContains(r, f'src="/envoi/apercu/?participant={p.pk}"')
+        self.assertContains(r, f'src="/billet/image.png?participant={p.pk}"')
+        self.assertContains(r, f'href="/envoi/apercu/?participant={p.pk}"')
+        image = self.client.get(reverse("billet_image"), {"participant": p.pk})
+        self.assertEqual(image["Content-Type"], "image/png")
+        self.assertEqual(Image.open(BytesIO(image.content)).size, (1600, 600))
         self.assertContains(r, 'href="/billet/" class="actif"')
 
     def test_scan_sans_barre_laterale(self):

@@ -20,7 +20,7 @@ from billetterie.tests.outils import (
 
 # Pages du gérant consultables en GET
 PAGES_GERANT = [
-    "tableau_de_bord", "donnees_tableau", "billet", "suivi", "exporter", "importer", "modele_import",
+    "tableau_de_bord", "donnees_tableau", "billet", "billet_image", "suivi", "exporter", "importer", "modele_import",
     "envoi", "apercu_mail", "progression_envoi",
 ]
 # Actions du gérant (POST uniquement)

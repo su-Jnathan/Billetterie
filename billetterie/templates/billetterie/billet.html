@@ -1,15 +1,19 @@
 {% extends "billetterie/base.html" %}
 {% block titre %}Aperçu du billet{% endblock %}
 {% block contenu %}
-<section class="carte">
+<section class="carte carte-billet">
   <h2>Aperçu du billet</h2>
   {% if participant %}
-    <p>Billet de <strong>{{ participant.nom }}</strong> ({{ participant.email }}), tel qu'il est envoyé par mail.</p>
+    <p>Billet de <strong>{{ participant.nom }}</strong> ({{ participant.email }}), tel qu'il est joint au mail.</p>
   {% else %}
-    <p>Billet d'un participant fictif (son code est refusé au scan), tel qu'il est envoyé par mail.
+    <p>Billet d'un participant fictif (son code est refusé au scan), tel qu'il est joint au mail.
        Le bouton « Billet » d'une ligne de la page <a href="{% url 'suivi' %}">Participants</a> montre le billet réel du participant.</p>
   {% endif %}
-  <iframe class="apercu-billet" title="Aperçu du billet"
-          src="{% url 'apercu_mail' %}{% if participant %}?participant={{ participant.pk }}{% endif %}"></iframe>
+  {% url 'billet_image' as url_image %}{% url 'apercu_mail' as url_mail %}
+  <p><a href="{{ url_mail }}{% if participant %}?participant={{ participant.pk }}{% endif %}" target="_blank" rel="noopener">Voir le mail tel qu'il est reçu</a>
+     · <a href="{{ url_image }}{% if participant %}?participant={{ participant.pk }}{% endif %}" download>Télécharger l'image</a></p>
+  <img class="billet-image" width="1600" height="600"
+       src="{{ url_image }}{% if participant %}?participant={{ participant.pk }}{% endif %}"
+       alt="Billet{% if participant %} de {{ participant.nom }}{% endif %} : soirée de binômage du 18.12.2026, Haliat Parc Yamoussoukro, avec le QR code">
 </section>
 {% endblock %}

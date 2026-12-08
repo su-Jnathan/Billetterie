@@ -148,7 +148,9 @@ tbody tr:hover { background: rgba(110, 16, 32, .04); }
 .code-erreur { font: 800 64px/1 var(--texte); color: var(--bord); text-align: center; margin: 0 0 6px; }
 
 /* ---------- Aperçu du billet ---------- */
-.apercu-billet { width: 100%; height: 980px; border: 0; border-radius: 8px; background: var(--bord); display: block; }
+/* Aperçu du billet : l'image occupe toute la largeur de la carte, jusqu'aux bords (pas de cadre autour) */
+.carte-billet { overflow: hidden; }
+.billet-image { display: block; width: calc(100% + 48px); max-width: none; height: auto; margin: 16px -24px -24px; }
 details.carte > summary { cursor: pointer; font: 600 15px var(--texte); color: var(--bord); }
 details.carte[open] > summary { margin-bottom: 14px; }
 
@@ -161,6 +163,7 @@ details.carte[open] > summary { margin-bottom: 14px; }
   .entete .sous-titre { font-size: 13px; }
   .nav a, .nav button { padding: 6px 12px; font-size: 13px; }
   .carte { padding: 18px; }
+  .billet-image { width: calc(100% + 36px); margin: 16px -18px -18px; }
   .titre-page { font-size: 36px; }
   .carte h2, .titre-carte { font-size: 30px; }
   .compteurs { grid-template-columns: repeat(2, 1fr); gap: 10px; }
@@ -170,7 +173,6 @@ details.carte[open] > summary { margin-bottom: 14px; }
   table.empilable tr { display: block; padding: 10px 0; border-bottom: 1px solid var(--champ); }
   table.empilable td { display: block; border: 0; padding: 2px 0; }
   table.empilable td[data-titre]::before { content: attr(data-titre) " : "; font-weight: 600; color: var(--bord); }
-  .apercu-billet { height: 1100px; }
 }
 
 /* =========================================================================

@@ -7,16 +7,15 @@ Repères disponibles dans le modèle HTML (syntaxe des gabarits Django) :
                      préfère écrire sa propre balise <img>
     {{ code }}       code du billet en texte (groupé par 4 : ABCD-EFGH-…)
     {{ nom_evenement }}, {{ date_evenement }}, {{ lieu_evenement }}, {{ site_url }}
-    {{ img_filieres }}, {{ img_sceau }}, {{ img_date }}, {{ img_lieu }}
-                     sources des images du billet (filières à la verticale, sceau, icônes)
+    {{ img_bande }}, {{ img_entete }}, … sources des images du billet (voir services/images_billet.py)
 
 Structure MIME produite :
     multipart/mixed
       multipart/related
         multipart/alternative (texte brut + HTML)
-        image/png  QR code intégré (Content-ID, inline)
-        image/png  images du billet (filières, sceau, icônes), intégrées de la même façon
-      image/png    QR code joint (billet-XXXX.png)
+        image/png  QR code intégré (Content-ID, inline), bordeaux sur crème
+        image/png  images du billet (bande, en-tête, encoches, équerres…), intégrées de la même façon
+      image/png    billet complet joint (billet-XXXX.png, 1600 × 600, QR code compris)
 """
 from email.mime.image import MIMEImage
 from email.utils import make_msgid
@@ -29,12 +28,12 @@ from django.template import Context, Engine
 from django.utils.html import format_html
 
 from ..models import Participant, formater_code, generer_code
-from .billets import generer_qr_png, qr_data_uri
-from .images_billet import pieces_jointes_inline, sources_cid, sources_data_uri
+from .billets import FOND_CREME, generer_qr_png, qr_data_uri
+from .images_billet import billet_png, pieces_jointes_inline, sources_cid, sources_data_uri
 
 DOSSIER_MAIL = Path(__file__).resolve().parent.parent / "templates" / "billetterie" / "mail"
 TAILLE_MAX_HTML = 100 * 1024  # au-delà, Gmail coupe le mail (« Message tronqué »)
-QR_AFFICHE_PX = 200  # minimum du cahier des charges ; tient dans le talon du billet paysage (600 px)
+QR_AFFICHE_PX = 200  # minimum du cahier des charges ; tient dans le talon du billet du mail (700 px)
 
 _moteur = Engine(autoescape=True)
 
@@ -59,7 +58,7 @@ def _contexte(participant, qr_src, images=None):
         "qr_code_src": qr_src,
         "qr_code": format_html(
             '<img src="{}" width="{}" height="{}" alt="QR code de votre billet : {}" '
-            'style="display:block;width:{}px;height:{}px;border:0;margin:0 auto;background:#ffffff;">',
+            'style="display:block;width:{}px;height:{}px;border:0;margin:0 auto;background:#f5f1ea;">',
             qr_src, QR_AFFICHE_PX, QR_AFFICHE_PX, formater_code(participant.code), QR_AFFICHE_PX, QR_AFFICHE_PX,
         ),
         "nom_evenement": conf["NOM_EVENEMENT"],
@@ -84,7 +83,12 @@ def rendre_texte(participant):
 def apercu_html(participant=None):
     """HTML du mail avec le QR code en data-URI, pour l'afficher dans le navigateur."""
     participant = participant or participant_fictif()
-    return rendre_html(participant, qr_data_uri(participant.code), sources_data_uri())
+    return rendre_html(participant, qr_data_uri(participant.code, FOND_CREME), sources_data_uri())
+
+
+def billet_png_participant(participant):
+    """Billet complet en PNG (pièce jointe du mail et page d'aperçu)."""
+    return billet_png(participant.nom, formater_code(participant.code), participant.code)
 
 
 def participant_fictif(nom="Camille Exemple"):
@@ -152,7 +156,7 @@ def construire_message(participant, destinataire=None, connexion=None, sujet_pre
     message_id = make_msgid(idstring="billet", domain=domaine)
     cid = make_msgid(idstring="qr", domain=domaine)[1:-1]
 
-    qr_png = generer_qr_png(participant.code)
+    qr_png = generer_qr_png(participant.code, FOND_CREME)
     msg = MessageBillet(
         subject=f"{sujet_prefixe}{conf['SUJET_MAIL']}",
         body=rendre_texte(participant),
@@ -166,5 +170,5 @@ def construire_message(participant, destinataire=None, connexion=None, sujet_pre
         images_inline=pieces_jointes_inline(),
     )
     msg.attach_alternative(rendre_html(participant, f"cid:{cid}"), "text/html")
-    msg.attach(f"billet-{participant.code[:4]}.png", qr_png, "image/png")
+    msg.attach(f"billet-{participant.code[:4]}.png", billet_png_participant(participant), "image/png")
     return msg, message_id
