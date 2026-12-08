@@ -1,4 +1,4 @@
-"""Charte graphique DSNT : pages, polices locales, gabarit du mail."""
+"""Charte graphique UIYA : pages, polices locales, gabarit du mail."""
 import re
 from pathlib import Path
 

@@ -65,7 +65,7 @@ Pour tester avec un vrai téléphone en local, utilisez un tunnel HTTPS ou teste
 | `MODELE_MAIL_HTML`, `MODELE_MAIL_TEXTE` | chemins des fichiers du designer (vides : modèles fournis) |
 | `IMAP_HOTE`, `REBONDS_INTERVALLE_MINUTES` | lecture des rebonds |
 
-## Charte graphique (DSNT)
+## Charte graphique (UIYA)
 
 Bordeaux `#6e1020`, crème `#f5f1ea`, encre `#1a1a1a` ; Poppins pour le texte, Pinyon Script et Great Vibes pour
 les titres. Tout est dans `billetterie/static/billetterie/css/style.css`. Les polices sont hébergées dans

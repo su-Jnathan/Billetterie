@@ -1,7 +1,7 @@
 """F3 – Génération du QR code d'un billet.
 
 Le QR code n'encode QUE le code du billet (aucune donnée personnelle).
-Modules bordeaux foncé (charte DSNT) : contraste de 12:1 sur blanc et de 10:1 sur la crème du billet,
+Modules bordeaux foncé (charte UIYA) : contraste de 12:1 sur blanc et de 10:1 sur la crème du billet,
 lu comme du noir par les lecteurs de QR code et par une imprimante noir et blanc.
 Marge (zone de silence) de 4 modules, au moins 200 × 200 px.
 """
