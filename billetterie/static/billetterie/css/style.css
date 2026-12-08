@@ -91,6 +91,11 @@ button:disabled { opacity: .45; cursor: not-allowed; filter: none; }
 .bouton.petit, button.petit { display: inline-block; width: auto; margin: 0; padding: 6px 12px; font-size: 13px; }
 .actions-ligne { display: flex; flex-wrap: wrap; gap: 6px; }
 .actions-ligne form { margin: 0; }
+button.danger, .bouton.danger { background: var(--rouge); color: #fff; }
+.carte a.bouton.danger { color: #fff; }
+.pastille.supprime { background: #fde2e1; color: #8e1b1b; border: 1px solid #f1b5b2; }
+tr.supprime td { color: var(--doux); }
+tr.supprime td strong { text-decoration: line-through; }
 
 .erreur-champ, .err { color: #b00020; font-size: 12px; min-height: 16px; margin-top: 4px; }
 .errorlist { list-style: none; margin: 6px 0 0; padding: 0; color: #b00020; font-size: 13px; }

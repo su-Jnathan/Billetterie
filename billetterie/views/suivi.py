@@ -1,23 +1,30 @@
-"""F5 – Tableau de suivi et export Excel (gérant uniquement)."""
+"""F5 – Tableau de suivi, export Excel, suppression d'un participant (gérant uniquement)."""
 from datetime import timedelta
 
 from django.conf import settings
 from django.core.paginator import Paginator
 from django.db.models import Count, Q
+from django.contrib import messages
 from django.http import HttpResponse
-from django.shortcuts import render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from django.utils.http import url_has_allowed_host_and_scheme
+from django.views.decorators.http import require_POST
 
 from ..models import Participant
 from ..permissions import gerant_requis
 from ..services.excel import exporter_participants
+from ..services.importation import retablir_participant, supprimer_participant
 
 S = Participant.StatutMail
+ACTIF = Q(supprime_le__isnull=True)
 FILTRES_STATUT = {
-    "a_envoyer": ("À envoyer", lambda limite: Q(statut_mail=S.A_ENVOYER)),
-    "envoye": ("Envoyé (moins de 24 h)", lambda limite: Q(statut_mail=S.ENVOYE, envoye_le__gt=limite)),
-    "recu": ("Reçu (envoyé, sans rebond depuis 24 h)", lambda limite: Q(statut_mail=S.ENVOYE, envoye_le__lte=limite)),
-    "rejete": ("Rejeté", lambda limite: Q(statut_mail=S.REJETE)),
+    "a_envoyer": ("À envoyer", lambda limite: ACTIF & Q(statut_mail=S.A_ENVOYER)),
+    "envoye": ("Envoyé (moins de 24 h)", lambda limite: ACTIF & Q(statut_mail=S.ENVOYE, envoye_le__gt=limite)),
+    "recu": ("Reçu (envoyé, sans rebond depuis 24 h)",
+             lambda limite: ACTIF & Q(statut_mail=S.ENVOYE, envoye_le__lte=limite)),
+    "rejete": ("Rejeté", lambda limite: ACTIF & Q(statut_mail=S.REJETE)),
+    "supprime": ("Supprimé (accès retiré)", lambda limite: ~ACTIF),
 }
 FILTRES_ENTREE = {"oui": ("Entrés", Q(entre_le__isnull=False)), "non": ("Pas encore entrés", Q(entre_le__isnull=True))}
 PAR_PAGE = 100
@@ -42,13 +49,15 @@ def participants_filtres(params):
 
 
 def compteurs():
-    return Participant.objects.aggregate(
+    c = Participant.objects.filter(ACTIF).aggregate(
         total=Count("pk"),
         a_envoyer=Count("pk", filter=Q(statut_mail=S.A_ENVOYER)),
         envoyes=Count("pk", filter=Q(statut_mail=S.ENVOYE)),
         rejetes=Count("pk", filter=Q(statut_mail=S.REJETE)),
         entres=Count("pk", filter=Q(entre_le__isnull=False)),
     )
+    c["supprimes"] = Participant.objects.exclude(ACTIF).count()
+    return c
 
 
 @gerant_requis
@@ -81,3 +90,40 @@ def exporter(request):
     )
     reponse["Content-Disposition"] = f'attachment; filename="participants-{horodatage}.xlsx"'
     return reponse
+
+
+def _suivant_interne(request, suivant):
+    """Adresse de retour, seulement si elle reste sur ce site (sinon chaîne vide)."""
+    interne = suivant.startswith("/") and url_has_allowed_host_and_scheme(
+        suivant, allowed_hosts={request.get_host()}, require_https=request.is_secure()
+    )
+    return suivant if interne else ""
+
+
+def _retour(request):
+    return redirect(_suivant_interne(request, request.POST.get("suivant", "")) or "suivi")
+
+
+@gerant_requis
+def supprimer(request, pk):
+    """GET : page de confirmation. POST : retire l'accès (billet refusé au scan, plus aucun envoi)."""
+    participant = get_object_or_404(Participant, pk=pk)
+    if request.method != "POST":
+        return render(request, "billetterie/supprimer.html", {
+            "participant": participant,
+            "suivant": _suivant_interne(request, request.GET.get("suivant", "")),
+        })
+    if supprimer_participant(participant, request.user):
+        messages.success(request, f"{participant.nom} a été supprimé : son billet sera refusé à l'entrée.")
+    else:
+        messages.info(request, f"{participant.nom} était déjà supprimé.")
+    return _retour(request)
+
+
+@gerant_requis
+@require_POST
+def retablir(request, pk):
+    participant = get_object_or_404(Participant, pk=pk)
+    if retablir_participant(participant, request.user):
+        messages.success(request, f"{participant.nom} a été rétabli : son billet (même code) est de nouveau valable.")
+    return _retour(request)

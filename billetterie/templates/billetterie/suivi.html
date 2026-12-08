@@ -29,6 +29,7 @@
       <p><span class="pastille envoye">Envoyé</span> parti il y a moins de 24 h</p>
       <p><span class="pastille recu">Reçu</span> envoyé, sans rebond depuis 24 h</p>
       <p><span class="pastille rejete">Rejeté</span> adresse refusée ou mail revenu</p>
+      <p><span class="pastille supprime">Supprimé</span> accès retiré : billet refusé à l'entrée</p>
       <p class="aide">Adresse rejetée : « Modifier » pour la corriger, puis « Renvoyer le billet » (même code).</p>
     </div>
   </aside>
@@ -40,6 +41,7 @@
       <div class="compteur"><div class="valeur">{{ compteurs.entres }}</div><div class="libelle">participants entrés</div></div>
       <div class="compteur"><div class="valeur">{{ compteurs.a_envoyer }}</div><div class="libelle">à envoyer</div></div>
       <div class="compteur"><div class="valeur">{{ compteurs.total }}</div><div class="libelle">participants</div></div>
+      {% if compteurs.supprimes %}<div class="compteur"><div class="valeur">{{ compteurs.supprimes }}</div><div class="libelle">supprimés</div></div>{% endif %}
     </div>
 
     <div class="carte">
@@ -52,11 +54,13 @@
           </thead>
           <tbody>
           {% for p in page %}
-            <tr>
+            <tr{% if p.est_supprime %} class="supprime"{% endif %}>
               <td><strong>{{ p.nom }}</strong></td>
               <td data-titre="Email">{{ p.email }}</td>
               <td data-titre="Statut">
-                {% if p.est_recu %}<span class="pastille recu">Reçu</span>
+                {% if p.est_supprime %}<span class="pastille supprime">Supprimé</span>
+                <div class="raison">le {{ p.supprime_le|date:"d/m H:i" }}{% if p.supprime_par %} par {{ p.supprime_par.username }}{% endif %}</div>
+                {% elif p.est_recu %}<span class="pastille recu">Reçu</span>
                 {% else %}<span class="pastille {{ p.statut_mail }}">{{ p.get_statut_mail_display }}</span>{% endif %}
                 {% if p.raison_rejet %}<div class="raison">{{ p.raison_rejet }}</div>{% endif %}
               </td>
@@ -64,6 +68,12 @@
               <td data-titre="Heure">{% if p.entre_le %}{{ p.entre_le|date:"d/m H:i:s" }}{% if p.scanne_par %}<div class="aide">par {{ p.scanne_par.username }}</div>{% endif %}{% else %}—{% endif %}</td>
               <td>
                 <div class="actions-ligne">
+                  {% if p.est_supprime %}
+                  <form method="post" action="{% url 'retablir_participant' p.pk %}">
+                    {% csrf_token %}<input type="hidden" name="suivant" value="{{ url_courante }}">
+                    <button type="submit" class="petit" title="Le même billet (même code) redevient valable">Rétablir</button>
+                  </form>
+                  {% else %}
                   {% if p.statut_mail != "a_envoyer" %}
                   <form method="post" action="{% url 'renvoyer_billet' p.pk %}">
                     {% csrf_token %}<input type="hidden" name="suivant" value="{{ url_courante }}">
@@ -72,6 +82,8 @@
                   {% endif %}
                   <a class="bouton alt petit" href="{% url 'apercu_mail' %}?participant={{ p.pk }}" target="_blank" rel="noopener">Billet</a>
                   <a class="bouton alt petit" href="{% url 'admin:billetterie_participant_change' p.pk %}">Modifier</a>
+                  <a class="bouton danger petit" href="{% url 'supprimer_participant' p.pk %}?suivant={{ url_courante|urlencode }}">Supprimer</a>
+                  {% endif %}
                 </div>
               </td>
             </tr>

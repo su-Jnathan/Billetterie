@@ -22,6 +22,8 @@ urlpatterns = [
     path("envoi/arreter/", envoi.arreter, name="arreter_envoi"),
     path("envoi/progression/", envoi.progression, name="progression_envoi"),
     path("participants/<int:pk>/renvoyer/", envoi.renvoyer, name="renvoyer_billet"),
+    path("participants/<int:pk>/supprimer/", suivi.supprimer, name="supprimer_participant"),
+    path("participants/<int:pk>/retablir/", suivi.retablir, name="retablir_participant"),
     # Contrôleur (et gérant)
     path("scan/", scan.scan, name="scan"),
     path("scan/valider/", scan.valider, name="scan_valider"),

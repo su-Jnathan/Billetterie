@@ -1,4 +1,4 @@
-"""F1 – Import du fichier Excel des participants, et ajout manuel d'un participant.
+"""F1 – Import du fichier Excel des participants, ajout manuel et suppression d'un participant.
 
 Ordre des opérations :
 1. lecture du fichier (colonnes Nom / Email) ;
@@ -9,6 +9,7 @@ Ordre des opérations :
 from dataclasses import dataclass, field
 
 from django.db import transaction
+from django.utils import timezone
 
 from ..models import Import, Journal, Participant, journaliser
 from .excel import lire_participants
@@ -119,8 +120,39 @@ def ajouter_participant(nom, email_brut, utilisateur):
         raise AjoutRefuse(f"Adresse refusée : {raison}.")
     with transaction.atomic():
         participant, cree = Participant.objects.get_or_create(email=email, defaults={"nom": nom})
+        if not cree and participant.est_supprime:
+            raise AjoutRefuse(f"{email} ({participant.nom}) a été supprimé : rétablissez-le depuis la page Suivi.")
         if not cree:
             raise AjoutRefuse(f"{email} est déjà inscrit (au nom de {participant.nom}).")
         journaliser(Journal.Action.AJOUT, participant=participant, utilisateur=utilisateur,
                     detail=f"{nom} <{email}>")
     return participant
+
+
+def supprimer_participant(participant, utilisateur):
+    """Retire l'accès : le billet est refusé au scan et plus aucun mail ne part pour cette personne.
+
+    La ligne est gardée (et non effacée) : sinon un réimport du même fichier Excel la recréerait
+    avec un nouveau billet, envoyé automatiquement.
+    """
+    if participant.est_supprime:
+        return False
+    maintenant = timezone.now()
+    with transaction.atomic():
+        Participant.objects.filter(pk=participant.pk).update(supprime_le=maintenant, supprime_par=utilisateur)
+        journaliser(Journal.Action.SUPPRESSION, participant=participant, utilisateur=utilisateur,
+                    detail=f"{participant.nom} <{participant.email}>")
+    participant.supprime_le, participant.supprime_par = maintenant, utilisateur
+    return True
+
+
+def retablir_participant(participant, utilisateur):
+    """Annule une suppression : le même billet (même code) redevient valable."""
+    if not participant.est_supprime:
+        return False
+    with transaction.atomic():
+        Participant.objects.filter(pk=participant.pk).update(supprime_le=None, supprime_par=None)
+        journaliser(Journal.Action.RETABLISSEMENT, participant=participant, utilisateur=utilisateur,
+                    detail=f"{participant.nom} <{participant.email}>")
+    participant.supprime_le = participant.supprime_par = None
+    return True

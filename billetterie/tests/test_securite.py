@@ -37,7 +37,7 @@ class ControleAcces(TestCase):
 
     def _urls_gerant(self):
         urls = [reverse(n) for n in PAGES_GERANT + ACTIONS_GERANT]
-        urls += [reverse("renvoyer_billet", args=[self.p.pk])]
+        urls += [reverse(n, args=[self.p.pk]) for n in ("renvoyer_billet", "supprimer_participant", "retablir_participant")]
         return urls
 
     def test_anonyme_redirige_vers_connexion_partout(self):

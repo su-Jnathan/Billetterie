@@ -101,11 +101,11 @@ def exporter_participants(participants):
 
     wb = Workbook(write_only=True)
     ws = wb.create_sheet("Participants")
-    largeurs = [30, 36, 24, 12, 40, 18, 8, 18, 16]
+    largeurs = [30, 36, 24, 12, 40, 18, 8, 18, 16, 18]
     for i, largeur in enumerate(largeurs):
         ws.column_dimensions[chr(ord("A") + i)].width = largeur
     ws.append(["Nom", "Email", "Code", "Statut mail", "Raison du rejet", "Envoyé le", "Entré", "Entré le",
-               "Scanné par"])
+               "Scanné par", "Supprimé le"])
     for p in participants.iterator(chunk_size=500):
         ws.append([_texte_sur(ws, v) for v in [
             p.nom,
@@ -117,6 +117,7 @@ def exporter_participants(participants):
             "oui" if p.entre_le else "non",
             _heure_locale(p.entre_le),
             p.scanne_par.username if p.scanne_par else "",
+            _heure_locale(p.supprime_le),
         ]])
     tampon = BytesIO()
     wb.save(tampon)

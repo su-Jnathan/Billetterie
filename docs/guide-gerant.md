@@ -52,6 +52,11 @@ Page **Suivi** : tous les participants, avec filtres et recherche.
 **Adresse rejetée** : cliquez **Modifier**, corrigez l'email, enregistrez, puis **Renvoyer le billet** (le code reste le même).
 Un participant qui a perdu son mail : **Renvoyer le billet**.
 
+**Retirer l'accès à quelqu'un** : **Supprimer** sur sa ligne, puis confirmez. Son billet est refusé à l'entrée
+(le contrôleur voit « Billet annulé »), plus aucun mail ne lui est envoyé, et un réimport du fichier Excel ne le
+recrée pas. Il reste dans la liste avec le statut « Supprimé » (filtre « Supprimé ») : **Rétablir** rend
+son billet valable, avec le même code.
+
 ## 6. Avant le jour J
 
 - **Exporter en Excel** la liste complète (avec les codes) et gardez-la sur un ordinateur ou une clé : c'est la liste de secours si le réseau tombe.

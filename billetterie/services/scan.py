@@ -14,6 +14,7 @@ from ..models import Journal, Participant, journaliser, normaliser_code
 VALIDE = "valide"
 DEJA_UTILISE = "deja_utilise"
 INCONNU = "inconnu"
+ANNULE = "annule"
 
 
 @dataclass
@@ -24,7 +25,7 @@ class ResultatScan:
 
     @property
     def titre(self):
-        return {VALIDE: "Valide", DEJA_UTILISE: "Déjà utilisé", INCONNU: "Billet inconnu"}[self.statut]
+        return {VALIDE: "Valide", DEJA_UTILISE: "Déjà utilisé", INCONNU: "Billet inconnu", ANNULE: "Billet annulé"}[self.statut]
 
     @property
     def detail(self):
@@ -33,6 +34,8 @@ class ResultatScan:
             if heure.date() == timezone.localdate():
                 return f"Premier passage à {heure:%H:%M:%S}"
             return f"Premier passage le {heure:%d/%m/%Y à %H:%M:%S}"
+        if self.statut == ANNULE:
+            return "Participant supprimé par l'organisation : entrée refusée."
         if self.statut == INCONNU:
             return "Ce code ne correspond à aucun billet."
         return ""
@@ -45,14 +48,17 @@ def valider_billet(code_brut, controleur):
         return ResultatScan(INCONNU)
 
     maintenant = timezone.now()
-    valide = Participant.objects.filter(code=code, entre_le__isnull=True).update(
+    valide = Participant.objects.filter(code=code, entre_le__isnull=True, supprime_le__isnull=True).update(
         entre_le=maintenant, scanne_par=controleur
     )
-    participant = Participant.objects.filter(code=code).only("pk", "nom", "entre_le").first()
+    participant = Participant.objects.filter(code=code).only("pk", "nom", "entre_le", "supprime_le").first()
 
     if valide:
         journaliser(Journal.Action.SCAN_VALIDE, participant=participant, utilisateur=controleur, code_scanne=code)
         return ResultatScan(VALIDE, nom=participant.nom, entre_le=maintenant)
+    if participant and participant.supprime_le:
+        journaliser(Journal.Action.SCAN_ANNULE, participant=participant, utilisateur=controleur, code_scanne=code)
+        return ResultatScan(ANNULE, nom=participant.nom)
     if participant:
         journaliser(Journal.Action.SCAN_DEJA_UTILISE, participant=participant, utilisateur=controleur,
                     code_scanne=code)
@@ -63,3 +69,8 @@ def valider_billet(code_brut, controleur):
 
 def nombre_entrees():
     return Participant.objects.filter(entre_le__isnull=False).count()
+
+
+def nombre_attendus():
+    """Participants dont le billet est encore valable (les supprimés ne sont pas attendus)."""
+    return Participant.objects.filter(supprime_le__isnull=True).count()

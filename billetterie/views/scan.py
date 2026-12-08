@@ -4,9 +4,8 @@ from django.shortcuts import render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 
-from ..models import Participant
 from ..permissions import controleur_requis
-from ..services.scan import nombre_entrees, valider_billet
+from ..services.scan import nombre_attendus, nombre_entrees, valider_billet
 
 
 @controleur_requis
@@ -14,7 +13,7 @@ from ..services.scan import nombre_entrees, valider_billet
 def scan(request):
     return render(request, "billetterie/scan.html", {
         "entrees": nombre_entrees(),
-        "total": Participant.objects.count(),
+        "total": nombre_attendus(),
     })
 
 
@@ -36,4 +35,4 @@ def valider(request):
 @require_GET
 @never_cache
 def compteur(request):
-    return JsonResponse({"entrees": nombre_entrees(), "total": Participant.objects.count()})
+    return JsonResponse({"entrees": nombre_entrees(), "total": nombre_attendus()})

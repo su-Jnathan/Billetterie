@@ -35,7 +35,7 @@ def date_longue(jour):
 
 def compteurs():
     S = Participant.StatutMail
-    c = Participant.objects.aggregate(
+    c = Participant.objects.filter(supprime_le__isnull=True).aggregate(
         total=Count("pk"),
         a_envoyer=Count("pk", filter=Q(statut_mail=S.A_ENVOYER)),
         envoyes=Count("pk", filter=Q(statut_mail=S.ENVOYE)),
