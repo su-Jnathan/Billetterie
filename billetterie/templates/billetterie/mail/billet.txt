@@ -1,27 +1,15 @@
-DÉPARTEMENT DES SCIENCES NUMÉRIQUES ET TECHNIQUES
-UIYA – Université internationale de Yamoussoukro
-IGL · Mines · Pétrole · Agro
-
-SOIRÉE DE BINÔMAGE DE LA NOUVELLE PROMO 2026
-#Love Binômage
-
-« … C'est ainsi que nous, mortels, nous sommes immortels »
-Albert Einstein (Comment je vois le monde)
-
 Bonjour {{ nom }},
 
-Voici votre billet.
+Voici votre billet pour {{ nom_evenement }}.
+{% if date_evenement %}Date : {{ date_evenement }}
+{% endif %}{% if lieu_evenement %}Lieu : {{ lieu_evenement }}
+{% endif %}
+Code du billet : {{ code }}
 
-Date : 18.12.2026
-Lieu : Haliat Parc Yamoussoukro, Rue du Lycée scientifique
-Horaires : Binômage 9H30 – Soirée 18H30
-Code vestimentaire : tenue élégante exigée
+Présentez le QR code de ce mail à l'entrée, sur votre téléphone ou imprimé.
+Si le QR code est illisible, donnez le code ci-dessus.
 
-Présentez le QR code joint à ce mail à l'entrée de la salle, sur votre téléphone ou imprimé.
-Il n'est valable qu'une seule fois : ne le partagez pas.
-
-Code du billet (si le QR code est illisible) : {{ code }}
-
-Billet nominatif au nom de {{ nom }}. Une pièce d'identité peut vous être demandée.
+Billet nominatif au nom de {{ nom }}, valable une seule fois : ne le partagez pas.
+Une pièce d'identité peut vous être demandée.
 
 Département des sciences numériques et techniques

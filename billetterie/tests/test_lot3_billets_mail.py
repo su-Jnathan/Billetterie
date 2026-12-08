@@ -13,7 +13,7 @@ from django.urls import reverse
 from PIL import Image
 
 from billetterie.models import Journal, Participant, formater_code
-from billetterie.services.billets import FOND_CREME, MARGE_MODULES, TAILLE_MIN_PX, generer_qr_png
+from billetterie.services.billets import MARGE_MODULES, TAILLE_MIN_PX, generer_qr_png
 from billetterie.services.mails import construire_message, verifier_modele
 
 from .outils import creer_controleur, creer_gerant, creer_roles
@@ -67,36 +67,46 @@ class MailTests(TestCase):
         self.assertEqual(brut["To"], "lea@example.com")
         self.assertEqual(brut["Reply-To"], "contact@example.org")
         self.assertEqual(brut["Message-ID"], message_id)
-        self.assertEqual(brut.get_content_type(), "multipart/mixed")
-
-        related, piece_jointe = brut.get_payload()
-        self.assertEqual(related.get_content_type(), "multipart/related")
-        alternative, image_integree, *images_billet = related.get_payload()
+        # Pas de multipart/mixed : aucune pièce jointe « attachment », seulement des images intégrées
+        self.assertEqual(brut.get_content_type(), "multipart/related")
+        alternative, *images = brut.get_payload()
         texte, html = alternative.get_payload()
         self.assertEqual(texte.get_content_type(), "text/plain")
         self.assertEqual(html.get_content_type(), "text/html")
 
-        # QR code intégré (CID) et joint
-        cid = image_integree["Content-ID"].strip("<>")
-        self.assertEqual(image_integree.get_content_type(), "image/png")
-        self.assertIn(f'src="cid:{cid}"', html.get_content())
-        # Images du billet (filières, sceau, icônes) : intégrées et toutes utilisées par le HTML
-        self.assertEqual(len(images_billet), 13)
-        for image in images_billet:
+        # Le billet complet (1600 × 600) puis le QR code seul, tous deux cités par le HTML
+        billet, qr = images
+        for image in images:
             self.assertEqual(image.get_content_type(), "image/png")
             self.assertEqual(image.get_content_disposition(), "inline")
             self.assertIn(f'src="cid:{image["Content-ID"].strip("<>")}"', html.get_content())
-        self.assertEqual(image_integree.get_content(), generer_qr_png(self.p.code, FOND_CREME))
-        # Pièce jointe : le billet complet (1600 × 600), QR code compris
-        self.assertEqual(piece_jointe.get_content_type(), "image/png")
-        self.assertEqual(piece_jointe.get_content_disposition(), "attachment")
-        self.assertEqual(Image.open(BytesIO(piece_jointe.get_content())).size, (1600, 600))
+        self.assertEqual(Image.open(BytesIO(billet.get_content())).size, (1600, 600))
+        self.assertEqual(qr.get_content(), generer_qr_png(self.p.code))
 
         # Nom (échappé en HTML) et code dans les deux versions
         self.assertIn("Léa &lt;Dupont&gt;", html.get_content())
         self.assertIn(formater_code(self.p.code), html.get_content())
         self.assertIn("Léa <Dupont>", texte.get_content())
         self.assertIn(formater_code(self.p.code), texte.get_content())
+
+    def test_au_plus_deux_pieces_jointes_et_content_id_dans_le_html(self):
+        """Délivrabilité : Gmail n'affiche que le billet (et le QR code), intégrés au corps du mail."""
+        brut = self._analyser(construire_message(self.p)[0])
+        html = next(p for p in brut.walk() if p.get_content_type() == "text/html").get_content()
+        pieces = [p for p in brut.walk() if not p.is_multipart() and p.get_content_maintype() != "text"]
+        self.assertLessEqual(len(pieces), 2)
+        self.assertTrue(pieces)
+        for piece in pieces:
+            self.assertEqual(piece.get_content_disposition(), "inline")
+            self.assertTrue(piece["Content-ID"])
+            self.assertIn(f'cid:{piece["Content-ID"].strip("<>")}', html)
+
+    def test_version_texte_avec_le_code_en_clair(self):
+        brut = self._analyser(construire_message(self.p)[0])
+        texte = next(p for p in brut.walk() if p.get_content_type() == "text/plain").get_content()
+        self.assertIn(f"Code du billet : {formater_code(self.p.code)}", texte)
+        self.assertIn("Léa <Dupont>", texte)
+        self.assertNotIn("<img", texte)
 
     def test_pas_de_reply_to_par_defaut(self):
         with conf(REPLY_TO=""):
@@ -117,6 +127,9 @@ class MailTests(TestCase):
                 self.assertEqual(verifier_modele(), [])
                 msg, _ = construire_message(self.p)
                 self.assertIn("Salut Léa", msg.alternatives[0][0])
+                # Le modèle n'affiche que le QR code : le billet complet n'est pas joint
+                parties = [p for p in self._analyser(msg).walk() if p.get_content_maintype() == "image"]
+                self.assertEqual(len(parties), 1)
 
             html.write_text("<p>{{ nom }} {{ code }}</p><script>alert(1)</script>" + "x" * 110_000, encoding="utf-8")
             with conf(MODELE_MAIL_HTML=str(html), MODELE_MAIL_TEXTE=str(texte)):

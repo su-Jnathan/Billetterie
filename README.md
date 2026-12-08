@@ -81,15 +81,14 @@ envoyé `#9f2640`, à envoyer `#a66a00`, rejeté `#00829b`. La date et les horai
 et `HORAIRES_EVENEMENT`. Connexion, scan et pages d'erreur gardent la mise en page simple (`base_simple.html`).
 
 Le **billet** reprend la maquette du ticket (bande des filières, sceau, bloc Date / Lieu, talon perforé, encoches) :
-- **PNG 1600 × 600 (8:3)**, dessiné avec Pillow et les polices de `static/` (`services/images_billet.py`, `billet_png`) :
-  joint à chaque mail et affiché sur la page **Aperçu du billet** (`/billet/`, image `/billet/image.png`) ;
-- **mail HTML** (`templates/billetterie/mail/billet.html`) : 700 × 360 px (≈ 2:1 au lieu de 8:3, pour loger un QR code
-  de 200 px). Tableau à 5 colonnes ; les textes manuscrits, le texte pivoté, le sceau, les encoches et les équerres sont
-  des images intégrées au mail (mêmes fonctions de dessin que le PNG), les textes en Poppins sont du HTML. Sous 620 px,
-  le talon passe sous le corps et le QR garde 200 px.
+un **PNG 1600 × 600 (8:3)** dessiné avec Pillow et les polices de `static/` (`services/images_billet.py`, `billet_png`),
+affiché sur la page **Aperçu du billet** (`/billet/`, image `/billet/image.png`).
 
-Le QR code est bordeaux foncé sur la crème du billet (contraste 10:1, lu comme du noir par les lecteurs) ; vérifié au
-décodage sur le PNG et sur des captures du mail. Le sceau est `static/billetterie/mail/sceau.png`.
+Le **mail** (`templates/billetterie/mail/billet.html`) est volontairement sobre, pour la délivrabilité : un court texte
+(nom, date, lieu), le billet en **une image** (600 px de large au plus), puis le **QR code seul à 200 px** (sur un
+téléphone, le QR du billet réduit ne mesure plus qu'environ 1 cm et ne se lit pas), et le code en clair. Les deux
+images sont intégrées au corps (`Content-Disposition: inline`, `Content-ID`) ; aucune autre pièce jointe. Une version
+texte (`billet.txt`) reprend les mêmes informations et le code. Le sceau est `static/billetterie/mail/sceau.png`.
 Aperçu : page Suivi → « Aperçu du billet », ou bouton « Billet » d'un participant.
 
 ## Modèle de mail du designer
@@ -99,12 +98,14 @@ Le designer livre un fichier HTML (et une version texte). Repères à placer :
 | Repère | Remplacé par |
 |---|---|
 | `{{ nom }}` | nom du participant |
-| `{{ qr_code }}` | balise `<img>` complète du QR code (200 × 200 px, intégré au mail) |
+| `{{ billet }}` | balise `<img>` complète du billet (PNG 1600 × 600 affiché sur 600 px au plus, intégré au mail) |
+| `{{ billet_src }}` | source seule de l'image du billet |
+| `{{ qr_code }}` | balise `<img>` complète du QR code seul (200 × 200 px, intégré au mail) |
 | `{{ qr_code_src }}` | si le designer écrit sa propre balise : `<img src="{{ qr_code_src }}" …>` |
 | `{{ code }}` | code du billet en texte (`ABCD-EFGH-JKMN-PQRS`) |
 | `{{ nom_evenement }}`, `{{ date_evenement }}`, `{{ lieu_evenement }}`, `{{ site_url }}` | réglages du `.env` |
 
-Contraintes (vérifiées en partie automatiquement sur la page « Envoi ») : 600 à 700 px, mise en page en tableaux,
+Seules les images citées par le modèle sont intégrées au mail. Contraintes (vérifiées en partie automatiquement sur la page « Envoi ») : 600 à 700 px, mise en page en tableaux,
 styles en ligne, pas de JavaScript, moins de 100 Ko, images hébergées sur le site
 (`billetterie/static/billetterie/mail/…`, adresse `{{ site_url }}/static/billetterie/mail/…`) de moins de 200 Ko
 avec texte alternatif, informations importantes en texte, zone du QR code claire (blanche ou crème), d'au moins 200 × 200 px.

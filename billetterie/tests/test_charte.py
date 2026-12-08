@@ -2,9 +2,11 @@
 import re
 from pathlib import Path
 
+from django.conf import settings
 from django.contrib.staticfiles import finders
 from django.test import TestCase
 from django.urls import reverse
+from django.utils.html import escape
 
 from billetterie.models import EtatEnvoi, Participant, formater_code
 from billetterie.services.mails import QR_AFFICHE_PX, construire_message, rendre_texte
@@ -98,6 +100,8 @@ class PagesTests(TestCase):
 
 
 class GabaritMailTests(TestCase):
+    """Mail sobre (délivrabilité) : court texte, billet en une image, QR code seul à 200 px."""
+
     def setUp(self):
         self.p = Participant.objects.create(nom="Awa Koné", email="awa@example.com")
         msg, _ = construire_message(self.p)
@@ -106,53 +110,34 @@ class GabaritMailTests(TestCase):
 
     def test_compatible_messageries(self):
         bas = self.html.lower()
-        for interdit in ("display:flex", "display: flex", "::before", "::after", "gradient", "<script", "writing-mode"):
+        for interdit in ("display:flex", "display: flex", "::before", "::after", "gradient", "<script", "<style"):
             self.assertNotIn(interdit, bas, interdit)
-        self.assertIn('width="700"', self.html)  # ≈ 2:1 pour loger le QR de 200 px (choix validé)
+        self.assertIn('width="600"', self.html)
         self.assertIn('role="presentation"', self.html)
         self.assertLess(len(self.html.encode("utf-8")), 100 * 1024)
 
     def test_informations_en_texte(self):
-        for info in ("18.12.2026", "Haliat Parc Yamoussoukro", "Rue du Lycée scientifique", "9H30", "18H30",
-                     "Tenue élégante exigée", "Soirée de binômage de la nouvelle promo 2026"):
-            self.assertIn(info, self.html, info)
-        for info in ("18.12.2026", "Haliat Parc Yamoussoukro", "9H30", "18H30", "tenue élégante exigée",
-                     "Awa Koné", formater_code(self.p.code)):
+        conf = settings.BILLETTERIE
+        for info in ("Awa Koné", formater_code(self.p.code), conf["NOM_EVENEMENT"], conf["DATE_EVENEMENT"],
+                     conf["LIEU_EVENEMENT"]):
+            self.assertIn(escape(info), self.html, info)
             self.assertIn(info, self.texte, info)
 
-    def test_qr_code_au_moins_200_px_et_rien_par_dessus(self):
+    def test_billet_en_une_image_de_600_px_au_plus(self):
+        img = re.search(r'<img src="cid:[^"]+"[^>]*alt="Votre billet[^>]*>', self.html).group(0)
+        self.assertIn('width="600"', img)
+        self.assertIn("max-width:600px", img)
+        self.assertIn("height:auto", img)
+
+    def test_qr_code_au_moins_200_px(self):
         self.assertGreaterEqual(QR_AFFICHE_PX, 200)
         img = re.search(r'<img src="cid:[^"]+"[^>]*alt="QR code[^>]*>', self.html).group(0)
         self.assertIn(f'width="{QR_AFFICHE_PX}"', img)
-        # La cellule du QR code ne contient que l'image (rien par-dessus), sur la crème du billet
-        cellule = re.search(r'<td [^>]*class="zone-qr"[^>]*>(.*?)</td>', self.html, re.S).group(1)
-        self.assertEqual(cellule.strip(), img)
-        self.assertIn("background:#f5f1ea", img)
-        # Équerres bordeaux autour : bandes du haut et du bas, côtés gauche et droit
-        for repere in ("equerres-haut", "equerres-bas", "equerres-gauche", "equerres-droite"):
-            self.assertIn(f'src="cid:{repere}@billetterie"', self.html)
+        self.assertIn(f"width:{QR_AFFICHE_PX}px", img)
 
-    def test_mobile_talon_sous_le_corps(self):
-        self.assertIn("@media only screen and (max-width: 619px)", self.html)
-        self.assertIn("td.col { display: block !important;", self.html)
-        self.assertIn('class="col col-talon"', self.html)
-        # Le QR garde ses 200 px : il n'a pas la classe des images qui s'adaptent à la largeur
-        img = re.search(r'<img src="cid:[^"]+"[^>]*alt="QR code[^>]*>', self.html).group(0)
-        self.assertNotIn("fluide", img)
-
-    def test_colonnes_et_hauteurs(self):
-        """Largeurs des colonnes = 700 px ; dans le corps et le talon, la somme des hauteurs fait 360 px."""
-        from billetterie.services.images_billet import MAIL_COLONNES, MAIL_H
-        self.assertEqual(sum(MAIL_COLONNES.values()), 700)
-        self.assertEqual(MAIL_H, 360)
-
-    def test_polices_manuscrites_avec_repli(self):
-        self.assertIn("'Poppins',Arial,Helvetica,sans-serif", self.html)
-        # Les textes manuscrits sont des images (Pinyon Script et Great Vibes ne s'affichent pas dans Gmail)
-        self.assertNotIn("Pinyon", self.html)
-        # QR code + 13 images du billet, toutes intégrées au mail (aucune image distante) et avec un texte alternatif
+    def test_deux_images_integrees_avec_texte_alternatif(self):
         balises = re.findall(r"<img [^>]*>", self.html)
-        self.assertEqual(len(balises), 14)
+        self.assertEqual(len(balises), 2)
         for balise in balises:
             self.assertRegex(balise, r'src="cid:')
-            self.assertIn("alt=", balise)
+            self.assertRegex(balise, r'alt="[^"]+"')
