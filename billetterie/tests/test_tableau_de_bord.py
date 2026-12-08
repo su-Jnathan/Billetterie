@@ -28,7 +28,7 @@ def a(jour, heure=12, minute=0):
     return timezone.make_aware(datetime.combine(jour, datetime.min.time()).replace(hour=heure, minute=minute))
 
 
-@conf(DATE_EVENEMENT_ISO="2026-12-18", HORAIRES_EVENEMENT="Binômage=9H30,Soirée=18H30", LIMITE_MAILS_JOUR=500)
+@conf(DATE_EVENEMENT_ISO="2026-12-18", HORAIRES_EVENEMENT="Parrainage=9H30,Soirée=18H30", LIMITE_MAILS_JOUR=500)
 class DonneesTests(TestCase):
     def setUp(self):
         creer_roles()
@@ -76,7 +76,7 @@ class DonneesTests(TestCase):
         self.assertEqual(cal["rebours"], "J-11")
         self.assertEqual([j["numero"] for j in cal["jours"]], [14, 15, 16, 17, 18, 19, 20])
         self.assertEqual([j["nom"] for j in cal["jours"] if j["evenement"]], ["Ven"])
-        self.assertEqual(cal["horaires"], [("Binômage", "9H30"), ("Soirée", "18H30")])
+        self.assertEqual(cal["horaires"], [("Parrainage", "9H30"), ("Soirée", "18H30")])
         self.assertEqual(calendrier(a(datetime(2026, 12, 18).date()))["rebours"], "Jour J")
 
 

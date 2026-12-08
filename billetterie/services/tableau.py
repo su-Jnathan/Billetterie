@@ -24,7 +24,7 @@ def date_evenement():
 
 
 def horaires():
-    """« Binômage=9H30,Soirée=18H30 » → [("Binômage", "9H30"), ("Soirée", "18H30")]."""
+    """« Parrainage=9H30,Soirée=18H30 » → [("Parrainage", "9H30"), ("Soirée", "18H30")]."""
     brut = settings.BILLETTERIE.get("HORAIRES_EVENEMENT", "")
     return [tuple(p.strip() for p in morceau.split("=", 1)) for morceau in brut.split(",") if "=" in morceau]
 

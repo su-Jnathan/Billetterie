@@ -28,12 +28,12 @@ GRIS = (122, 116, 110)  # nom et code, très discrets (4,4:1 sur la crème)
 ROUGE_COEUR = (226, 35, 61)
 
 TITRE_HAUT = "Département des sciences numériques et techniques"
-TITRE = "Soirée de binômage de la nouvelle promo 2026"
+TITRE = "Soirée de parrainage de la nouvelle promo 2026"
 CITATION = "<< …… C'est ainsi que nous, mortels, nous sommes immortels >> Albert Einstein (Comment je vois le monde)"
 FILIERES = ("IGL Mines", "Pétrole Agro")
 DATE = "18.12.2026"
 ADRESSE = ("Haliat Parc Yamoussoukro", "Rue du Lycée scientifique")
-HORAIRES = (("Binômage", "9H30"), ("Soirée", "18H30"))
+HORAIRES = (("Parrainage", "9H30"), ("Soirée", "18H30"))
 CONSIGNE = ("Présenter le ticket", "muni du QR code à l'entrée de la salle")
 TENUE = "Tenue élégante exigée"
 
@@ -216,7 +216,7 @@ def billet_png(nom, code_affiche, code):
     t.texte(cx, _y(224), TITRE, t.police("pinyon", 54, TITRE, 780))
     t.rect(cx - 164, _y(252), cx + 164, _y(252) + 3, BORDEAUX)
     t.ligne_composee(cx, _y(281), [("#Love ", _police("poppins-gras", 15), ENCRE), ("coeur", 15),
-                                   (" Binômage", _police("poppins-gras", 15), ENCRE)])
+                                   (" Parrainage", _police("poppins-gras", 15), ENCRE)])
     t.texte(cx, _y(334), CITATION, t.police("pinyon", 22, CITATION, 800), BORDEAUX)
 
     x0, x1 = cx - 276, cx + 276  # bloc Date / Lieu : 55 % du corps, centré
