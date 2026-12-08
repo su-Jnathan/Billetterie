@@ -122,15 +122,19 @@ class GabaritMailTests(TestCase):
 
     def test_qr_code_au_moins_200_px_et_rien_par_dessus(self):
         self.assertGreaterEqual(QR_AFFICHE_PX, 200)
-        img = re.search(r'<img src="cid:[^"]+"[^>]*>', self.html).group(0)
+        img = re.search(r'<img src="cid:[^"]+"[^>]*alt="QR code[^>]*>', self.html).group(0)
         self.assertIn(f'width="{QR_AFFICHE_PX}"', img)
         # La cellule du QR code est blanche et ne contient que l'image
         cellule = re.search(r'<td align="center" bgcolor="#ffffff"[^>]*>(.*?)</td>', self.html, re.S).group(1)
         self.assertEqual(cellule.strip(), img)
-        self.assertEqual(self.html.count("border-top:3px solid #6e1020;border-left"), 1)  # coins bordeaux autour
+        self.assertEqual(self.html.count("border-top:4px solid #6e1020;border-left"), 1)  # équerres bordeaux autour
 
     def test_polices_manuscrites_avec_repli(self):
         self.assertIn("'Pinyon Script',Georgia,'Times New Roman',serif", self.html)
         self.assertIn("'Poppins',Arial,Helvetica,sans-serif", self.html)
-        # Aucune image en dehors du QR code
-        self.assertEqual(self.html.count("<img"), 1)
+        # QR code + 4 images du billet, toutes intégrées au mail (aucune image distante) et avec un texte alternatif
+        balises = re.findall(r"<img [^>]*>", self.html)
+        self.assertEqual(len(balises), 5)
+        for balise in balises:
+            self.assertRegex(balise, r'src="cid:')
+            self.assertIn("alt=", balise)

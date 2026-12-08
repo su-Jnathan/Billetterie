@@ -24,11 +24,14 @@ def conf(**valeurs):
 
 
 class QRCodeTests(TestCase):
-    def test_qr_noir_sur_blanc_taille_et_marge(self):
+    def test_qr_fonce_sur_blanc_taille_et_marge(self):
         image = Image.open(BytesIO(generer_qr_png("ABCDEFGHJKMNPQRS"))).convert("L")
         self.assertGreaterEqual(image.width, TAILLE_MIN_PX)
         self.assertGreaterEqual(image.height, TAILLE_MIN_PX)
-        self.assertEqual(set(image.getdata()), {0, 255})  # uniquement noir et blanc
+        teintes = set(image.getdata())
+        self.assertEqual(len(teintes), 2)  # deux teintes seulement : modules et fond
+        self.assertIn(255, teintes)  # fond blanc
+        self.assertLess(min(teintes), 64)  # modules bordeaux très foncés : lus comme du noir
         for x, y in ((0, 0), (image.width - 1, 0), (0, image.height - 1), (image.width - 1, image.height - 1)):
             self.assertEqual(image.getpixel((x, y)), 255)  # marge blanche
 
@@ -45,7 +48,7 @@ class QRCodeTests(TestCase):
             for col in range(n):
                 x = (col + MARGE_MODULES) * module + module // 2
                 y = (ligne + MARGE_MODULES) * module + module // 2
-                self.assertEqual(image.getpixel((x, y)) == 0, attendu.modules[ligne][col])
+                self.assertEqual(image.getpixel((x, y)) < 128, attendu.modules[ligne][col])
 
 
 class MailTests(TestCase):
@@ -68,7 +71,7 @@ class MailTests(TestCase):
 
         related, piece_jointe = brut.get_payload()
         self.assertEqual(related.get_content_type(), "multipart/related")
-        alternative, image_integree = related.get_payload()
+        alternative, image_integree, *images_billet = related.get_payload()
         texte, html = alternative.get_payload()
         self.assertEqual(texte.get_content_type(), "text/plain")
         self.assertEqual(html.get_content_type(), "text/html")
@@ -77,6 +80,12 @@ class MailTests(TestCase):
         cid = image_integree["Content-ID"].strip("<>")
         self.assertEqual(image_integree.get_content_type(), "image/png")
         self.assertIn(f'src="cid:{cid}"', html.get_content())
+        # Images du billet (filières, sceau, icônes) : intégrées et toutes utilisées par le HTML
+        self.assertEqual(len(images_billet), 4)
+        for image in images_billet:
+            self.assertEqual(image.get_content_type(), "image/png")
+            self.assertEqual(image.get_content_disposition(), "inline")
+            self.assertIn(f'src="cid:{image["Content-ID"].strip("<>")}"', html.get_content())
         self.assertEqual(piece_jointe.get_content_type(), "image/png")
         self.assertEqual(piece_jointe.get_content_disposition(), "attachment")
         self.assertEqual(piece_jointe.get_content(), generer_qr_png(self.p.code))

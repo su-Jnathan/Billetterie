@@ -81,7 +81,10 @@ et `HORAIRES_EVENEMENT`. Connexion, scan et pages d'erreur gardent la mise en pa
 
 Le billet envoyé par mail (`billetterie/templates/billetterie/mail/billet.html`) reprend le visuel du ticket en tableaux
 de 600 px. Les polices manuscrites n'y sont qu'un bonus (Apple Mail, iOS, chargées depuis `SITE_URL`) ; Gmail et Outlook
-affichent Georgia et Arial. Aperçu : page Suivi → « Aperçu du billet », ou bouton « Billet » d'un participant.
+affichent Georgia et Arial. Le texte vertical des filières, le sceau (`static/billetterie/mail/sceau.png`) et les icônes
+Date / Lieu sont des images intégrées au mail comme le QR code (`services/images_billet.py`), car les messageries ne savent
+pas tourner du texte. Le QR code est bordeaux foncé sur blanc (contraste 12:1, lu comme du noir par les lecteurs).
+Aperçu : page Suivi → « Aperçu du billet », ou bouton « Billet » d'un participant.
 
 ## Modèle de mail du designer
 

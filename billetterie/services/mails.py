@@ -7,12 +7,15 @@ Repères disponibles dans le modèle HTML (syntaxe des gabarits Django) :
                      préfère écrire sa propre balise <img>
     {{ code }}       code du billet en texte (groupé par 4 : ABCD-EFGH-…)
     {{ nom_evenement }}, {{ date_evenement }}, {{ lieu_evenement }}, {{ site_url }}
+    {{ img_filieres }}, {{ img_sceau }}, {{ img_date }}, {{ img_lieu }}
+                     sources des images du billet (filières à la verticale, sceau, icônes)
 
 Structure MIME produite :
     multipart/mixed
       multipart/related
         multipart/alternative (texte brut + HTML)
         image/png  QR code intégré (Content-ID, inline)
+        image/png  images du billet (filières, sceau, icônes), intégrées de la même façon
       image/png    QR code joint (billet-XXXX.png)
 """
 from email.mime.image import MIMEImage
@@ -27,6 +30,7 @@ from django.utils.html import format_html
 
 from ..models import Participant, formater_code, generer_code
 from .billets import generer_qr_png, qr_data_uri
+from .images_billet import pieces_jointes_inline, sources_cid, sources_data_uri
 
 DOSSIER_MAIL = Path(__file__).resolve().parent.parent / "templates" / "billetterie" / "mail"
 TAILLE_MAX_HTML = 100 * 1024  # au-delà, Gmail coupe le mail (« Message tronqué »)
@@ -47,7 +51,7 @@ def _lire(chemin):
     return Path(chemin).read_text(encoding="utf-8")
 
 
-def _contexte(participant, qr_src):
+def _contexte(participant, qr_src, images=None):
     conf = settings.BILLETTERIE
     return {
         "nom": participant.nom,
@@ -62,11 +66,13 @@ def _contexte(participant, qr_src):
         "date_evenement": conf["DATE_EVENEMENT"],
         "lieu_evenement": conf["LIEU_EVENEMENT"],
         "site_url": conf["SITE_URL"],
+        **(images if images is not None else sources_cid()),
     }
 
 
-def rendre_html(participant, qr_src):
-    return _moteur.from_string(_lire(chemin_modele_html())).render(Context(_contexte(participant, qr_src)))
+def rendre_html(participant, qr_src, images=None):
+    contexte = Context(_contexte(participant, qr_src, images))
+    return _moteur.from_string(_lire(chemin_modele_html())).render(contexte)
 
 
 def rendre_texte(participant):
@@ -78,7 +84,7 @@ def rendre_texte(participant):
 def apercu_html(participant=None):
     """HTML du mail avec le QR code en data-URI, pour l'afficher dans le navigateur."""
     participant = participant or participant_fictif()
-    return rendre_html(participant, qr_data_uri(participant.code))
+    return rendre_html(participant, qr_data_uri(participant.code), sources_data_uri())
 
 
 def participant_fictif(nom="Camille Exemple"):
@@ -118,10 +124,11 @@ def apercu_rendu_mail():
 class MessageBillet(EmailMultiAlternatives):
     """Mail HTML + texte avec le QR code intégré (CID, multipart/related) et joint."""
 
-    def __init__(self, *args, qr_png=b"", qr_cid="", **kwargs):
+    def __init__(self, *args, qr_png=b"", qr_cid="", images_inline=(), **kwargs):
         super().__init__(*args, **kwargs)
         self.qr_png = qr_png
         self.qr_cid = qr_cid
+        self.images_inline = list(images_inline)  # [(Content-ID, PNG, nom de fichier)]
 
     def _create_alternatives(self, msg):
         alternatives = super()._create_alternatives(msg)
@@ -129,10 +136,11 @@ class MessageBillet(EmailMultiAlternatives):
             return alternatives
         related = SafeMIMEMultipart(_subtype="related", encoding=self.encoding)
         related.attach(alternatives)
-        image = MIMEImage(self.qr_png, "png")
-        image.add_header("Content-ID", f"<{self.qr_cid}>")
-        image.add_header("Content-Disposition", "inline", filename="qr-code.png")
-        related.attach(image)
+        for cid, png, nom_fichier in [(self.qr_cid, self.qr_png, "qr-code.png"), *self.images_inline]:
+            image = MIMEImage(png, "png")
+            image.add_header("Content-ID", f"<{cid}>")
+            image.add_header("Content-Disposition", "inline", filename=nom_fichier)
+            related.attach(image)
         return related
 
 
@@ -155,6 +163,7 @@ def construire_message(participant, destinataire=None, connexion=None, sujet_pre
         connection=connexion,
         qr_png=qr_png,
         qr_cid=cid,
+        images_inline=pieces_jointes_inline(),
     )
     msg.attach_alternative(rendre_html(participant, f"cid:{cid}"), "text/html")
     msg.attach(f"billet-{participant.code[:4]}.png", qr_png, "image/png")

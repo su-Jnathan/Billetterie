@@ -8,27 +8,33 @@
 <meta name="supported-color-schemes" content="light only">
 <title>Votre billet – Soirée de binômage DSNT 2026</title>
 {% comment %}
-  Billet « Soirée de binômage DSNT » au format paysage (600 px) : bandeau des filières,
-  corps du billet, talon avec le QR code – côte à côte, comme le ticket d'origine.
+  Billet « Soirée de binômage DSNT » au format paysage (600 px), d'après le ticket d'origine :
+  bandeau des filières écrit à la verticale | corps du billet | talon perforé avec le QR code.
   Compatible Gmail, Outlook, Apple Mail : tableaux, styles en ligne, sans JavaScript,
-  sans flex, sans pseudo-éléments, sans dégradé. Sur un écran de téléphone (< 620 px),
-  les trois parties s'empilent pour garder un QR code de 200 px lisible.
+  sans flex, sans pseudo-éléments, sans dégradé. Le texte vertical, le sceau et les icônes
+  sont des images intégrées au mail (repères img_filieres, img_sceau, img_date, img_lieu).
+  Encoches du ticket : quarts de cercle (border-radius) de la couleur du fond ; Outlook les
+  affiche en carrés. Sur un téléphone (< 620 px), les parties s'empilent et le QR garde 200 px.
   Repères : nom, qr_code (balise img 200 × 200 px), code – entre doubles accolades.
 {% endcomment %}
 <style type="text/css">
   @font-face { font-family: "Pinyon Script"; font-style: normal; font-weight: 400;
     src: url("{{ site_url }}/static/billetterie/fonts/pinyon-script-400.woff2") format("woff2"); }
+  @font-face { font-family: "Great Vibes"; font-style: normal; font-weight: 400;
+    src: url("{{ site_url }}/static/billetterie/fonts/great-vibes-400.woff2") format("woff2"); }
   @font-face { font-family: "Poppins"; font-style: normal; font-weight: 400;
     src: url("{{ site_url }}/static/billetterie/fonts/poppins-400.woff2") format("woff2"); }
   @font-face { font-family: "Poppins"; font-style: normal; font-weight: 700;
     src: url("{{ site_url }}/static/billetterie/fonts/poppins-700.woff2") format("woff2"); }
+  @font-face { font-family: "Poppins"; font-style: normal; font-weight: 800;
+    src: url("{{ site_url }}/static/billetterie/fonts/poppins-800.woff2") format("woff2"); }
   body { margin: 0; padding: 0; }
   @media only screen and (max-width: 620px) {
     .billet { width: 100% !important; }
     .col { display: block !important; width: 100% !important; box-sizing: border-box; }
-    .col-cote { border-right: 0 !important; border-bottom: 3px solid #6e1020 !important; padding: 10px 0 !important; }
-    .col-cote .mot { display: inline-block !important; margin: 0 6px !important; }
-    .col-talon { border-left: 0 !important; border-top: 2px dashed #333333 !important; }
+    tr.encoche, td.col-cote { display: none !important; }
+    .col-talon { border-left: 0 !important; border-top: 2px dashed #1a1a1a !important; }
+    .filieres-mobile { display: block !important; max-height: none !important; overflow: visible !important; }
   }
 </style>
 <!--[if mso]>
@@ -50,112 +56,144 @@
 
       <!-- ============ BILLET (paysage) ============ -->
       <table role="presentation" class="billet" width="600" cellpadding="0" cellspacing="0" border="0" bgcolor="#f5f1ea"
-             style="width:600px;max-width:600px;background-color:#f5f1ea;border-radius:4px;">
-        <tr>
+             style="width:600px;max-width:600px;background-color:#f5f1ea;">
 
-          <!-- 1. Bandeau latéral : filières -->
-          <td class="col col-cote" width="50" align="center" valign="middle"
-              style="width:50px;padding:24px 0;border-right:3px solid #6e1020;">
-            <span class="mot sans" style="display:block;margin:6px 0;font-family:'Poppins',Arial,Helvetica,sans-serif;font-size:9px;line-height:12px;font-weight:700;letter-spacing:1px;color:#6e1020;">IGL</span>
-            <span class="mot sans" style="display:block;margin:6px 0;font-family:'Poppins',Arial,Helvetica,sans-serif;font-size:9px;line-height:12px;font-weight:700;letter-spacing:1px;color:#6e1020;">MINES</span>
-            <span class="mot sans" style="display:block;margin:6px 0;font-family:'Poppins',Arial,Helvetica,sans-serif;font-size:9px;line-height:12px;font-weight:700;letter-spacing:0;color:#6e1020;">PÉTROLE</span>
-            <span class="mot sans" style="display:block;margin:6px 0;font-family:'Poppins',Arial,Helvetica,sans-serif;font-size:9px;line-height:12px;font-weight:700;letter-spacing:1px;color:#6e1020;">AGRO</span>
+        <!-- Encoches du haut : coins et perforation -->
+        <tr class="encoche">
+          <td width="40" height="22" valign="top" style="width:40px;height:22px;font-size:0;line-height:0;">
+            <div style="width:16px;height:16px;background-color:#6e1020;border-bottom-right-radius:16px;"></div>
+          </td>
+          <td width="310" valign="top" align="right" style="font-size:0;line-height:0;">
+            <div style="width:11px;height:11px;margin-left:auto;background-color:#6e1020;border-bottom-left-radius:11px;"></div>
+          </td>
+          <td width="250" valign="top" style="font-size:0;line-height:0;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+              <td align="left" valign="top" style="font-size:0;line-height:0;"><div style="width:11px;height:11px;background-color:#6e1020;border-bottom-right-radius:11px;"></div></td>
+              <td align="right" valign="top" style="font-size:0;line-height:0;"><div style="width:16px;height:16px;margin-left:auto;background-color:#6e1020;border-bottom-left-radius:16px;"></div></td>
+            </tr></table>
+          </td>
+        </tr>
+
+        <tr>
+          <!-- 1. Bandeau latéral : filières, à la verticale -->
+          <td class="col col-cote" width="40" align="center" valign="middle"
+              style="width:40px;padding:0 6px 0 8px;border-right:3px solid #6e1020;">
+            <img src="{{ img_filieres }}" width="26" height="300" alt="IGL Mines – Pétrole Agro"
+                 style="display:block;width:26px;height:300px;border:0;">
           </td>
 
           <!-- 2. Corps du billet -->
-          <td class="col" width="300" align="center" valign="top" style="width:300px;padding:16px 14px 16px 14px;">
-            <p class="script" style="margin:0;font-family:'Pinyon Script',Georgia,'Times New Roman',serif;font-size:19px;line-height:23px;color:#6e1020;">
+          <td class="col" width="310" align="center" valign="top" style="width:310px;padding:0 8px 4px 10px;">
+            <div class="filieres-mobile sans" style="display:none;max-height:0;overflow:hidden;mso-hide:all;margin:0 0 6px 0;font-family:'Poppins',Arial,Helvetica,sans-serif;font-size:12px;line-height:16px;font-weight:700;color:#1a1a1a;">
+              IGL Mines &middot; Pétrole Agro
+            </div>
+            <p class="script" style="margin:0;font-family:'Pinyon Script',Georgia,'Times New Roman',serif;font-size:16px;line-height:21px;white-space:nowrap;color:#6e1020;">
               Département des sciences numériques et techniques
             </p>
 
-            <!-- Logo en texte -->
-            <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:6px auto 2px auto;">
-              <tr>
-                <td align="center" class="sans" style="border-bottom:2px solid #111111;padding:0 4px 2px 4px;font-family:'Poppins',Arial,Helvetica,sans-serif;font-size:17px;line-height:20px;font-weight:700;color:#111111;">UIYA</td>
-              </tr>
-              <tr>
-                <td align="center" class="sans" style="padding-top:2px;font-family:'Poppins',Arial,Helvetica,sans-serif;font-size:7px;line-height:9px;font-weight:700;letter-spacing:.5px;color:#111111;">UNIVERSITÉ INTERNATIONALE<br>DE YAMOUSSOUKRO</td>
-              </tr>
-            </table>
+            <img src="{{ img_sceau }}" width="64" height="57" alt="Sceau Binômage"
+                 style="display:block;width:64px;height:57px;border:0;margin:6px auto 4px auto;">
 
-            <p class="script" style="margin:6px 0 2px 0;font-family:'Pinyon Script',Georgia,'Times New Roman',serif;font-size:23px;line-height:28px;color:#1a1a1a;">
+            <p class="script" style="margin:0;font-family:'Great Vibes',Georgia,'Times New Roman',serif;font-size:27px;line-height:31px;color:#1a1a1a;">
               Soirée de binômage de la nouvelle promo 2026
             </p>
 
-            <!-- Barre bordeaux -->
-            <table role="presentation" width="46%" cellpadding="0" cellspacing="0" border="0" style="margin:3px auto 4px auto;">
-              <tr><td height="3" bgcolor="#6e1020" style="height:3px;line-height:3px;font-size:3px;background-color:#6e1020;">&nbsp;</td></tr>
+            <!-- Filet bordeaux -->
+            <table role="presentation" width="52%" cellpadding="0" cellspacing="0" border="0" style="margin:6px auto 5px auto;">
+              <tr><td height="2" bgcolor="#6e1020" style="height:2px;line-height:2px;font-size:2px;background-color:#6e1020;">&nbsp;</td></tr>
             </table>
 
             <p class="sans" style="margin:0;font-family:'Poppins',Arial,Helvetica,sans-serif;font-size:10px;line-height:15px;font-weight:700;color:#1a1a1a;">
               #Love &#10084;&#65039; Binômage
             </p>
-            <p class="script" style="margin:6px 0 8px 0;font-family:'Pinyon Script',Georgia,'Times New Roman',serif;font-size:15px;line-height:19px;color:#6e1020;">
+            <p class="script" style="margin:8px 0 10px 0;font-family:'Pinyon Script',Georgia,'Times New Roman',serif;font-size:14px;line-height:18px;color:#6e1020;">
               « … C'est ainsi que nous, mortels, nous sommes immortels » Albert Einstein (Comment je vois le monde)
             </p>
 
             <!-- Date et lieu -->
-            <table role="presentation" width="92%" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;">
+            <table role="presentation" width="94%" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;">
               <tr>
-                <td align="left" valign="middle" class="sans" style="padding:3px 0;font-family:'Poppins',Arial,Helvetica,sans-serif;font-size:15px;line-height:20px;font-weight:700;color:#1a1a1a;">Date</td>
-                <td align="right" valign="middle" class="sans" style="padding:3px 0;font-family:'Poppins',Arial,Helvetica,sans-serif;font-size:20px;line-height:26px;font-weight:700;letter-spacing:1px;color:#6e1020;">18.12.2026</td>
+                <td width="24" valign="bottom" style="width:24px;padding:0 4px 3px 0;">
+                  <img src="{{ img_date }}" width="20" height="20" alt="" style="display:block;width:20px;height:20px;border:0;">
+                </td>
+                <td align="left" valign="bottom" class="sans" style="padding:0 0 1px 0;font-family:'Poppins',Arial,Helvetica,sans-serif;font-size:21px;line-height:26px;font-weight:700;color:#1a1a1a;">Date</td>
+                <td align="right" valign="bottom" class="sans" style="padding:0 0 1px 0;font-family:'Poppins',Arial,Helvetica,sans-serif;font-size:23px;line-height:28px;font-weight:700;letter-spacing:1px;color:#6e1020;">18.12.2026</td>
               </tr>
-              <tr><td colspan="2" height="3" bgcolor="#6e1020" style="height:3px;line-height:3px;font-size:3px;background-color:#6e1020;">&nbsp;</td></tr>
+              <tr><td colspan="3" height="3" bgcolor="#6e1020" style="height:3px;line-height:3px;font-size:3px;background-color:#6e1020;">&nbsp;</td></tr>
               <tr>
-                <td align="left" valign="middle" class="sans" style="padding:5px 0;font-family:'Poppins',Arial,Helvetica,sans-serif;font-size:15px;line-height:20px;font-weight:700;color:#1a1a1a;">Lieu</td>
-                <td align="right" valign="middle" class="sans" style="padding:5px 0;font-family:'Poppins',Arial,Helvetica,sans-serif;font-size:11px;line-height:15px;color:#1a1a1a;">
+                <td width="24" valign="top" style="width:24px;padding:5px 4px 0 0;">
+                  <img src="{{ img_lieu }}" width="20" height="20" alt="" style="display:block;width:20px;height:20px;border:0;">
+                </td>
+                <td align="left" valign="top" class="sans" style="padding:2px 0 0 0;font-family:'Poppins',Arial,Helvetica,sans-serif;font-size:21px;line-height:26px;font-weight:700;color:#1a1a1a;">Lieu</td>
+                <td align="right" valign="top" class="sans" style="padding:5px 0 0 0;font-family:'Poppins',Arial,Helvetica,sans-serif;font-size:11px;line-height:14px;color:#1a1a1a;">
                   Haliat Parc Yamoussoukro<br>Rue du Lycée scientifique
                 </td>
               </tr>
             </table>
 
-            <p class="sans" style="margin:8px 0 0 0;font-family:'Poppins',Arial,Helvetica,sans-serif;font-size:12px;line-height:18px;color:#6e1020;">
+            <p class="sans" style="margin:12px 0 0 0;font-family:'Poppins',Arial,Helvetica,sans-serif;font-size:13px;line-height:20px;color:#6e1020;">
               Code vestimentaire :
-              <span class="script" style="font-family:'Pinyon Script',Georgia,'Times New Roman',serif;font-size:16px;color:#1a1a1a;">Tenue élégante exigée</span>
+              <span class="script" style="font-family:'Pinyon Script',Georgia,'Times New Roman',serif;font-size:17px;color:#6e1020;">Tenue élégante exigée</span>
             </p>
           </td>
 
-          <!-- 3. Talon : horaires, QR code, code, nom -->
+          <!-- 3. Talon perforé : horaires, QR code, consigne -->
           <td class="col col-talon" width="250" align="center" valign="top"
-              style="width:250px;padding:16px 5px 14px 5px;border-left:2px dashed #333333;">
-            <table role="presentation" width="88%" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;">
+              style="width:250px;padding:0 4px 4px 4px;border-left:2px dashed #1a1a1a;">
+            <table role="presentation" width="84%" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;">
               <tr>
-                <td align="left" class="sans" style="padding:3px 0;border-bottom:3px solid #6e1020;font-family:'Poppins',Arial,Helvetica,sans-serif;font-size:13px;line-height:17px;font-weight:700;color:#1a1a1a;">Binômage</td>
-                <td align="right" class="sans" style="padding:3px 0;border-bottom:3px solid #6e1020;font-family:'Poppins',Arial,Helvetica,sans-serif;font-size:13px;line-height:17px;font-weight:700;color:#1a1a1a;">9H30</td>
+                <td align="left" class="sans" style="padding:2px 0 3px 0;border-bottom:4px solid #6e1020;font-family:'Poppins',Arial,Helvetica,sans-serif;font-size:13px;line-height:17px;font-weight:800;color:#1a1a1a;">Binômage</td>
+                <td align="right" class="sans" style="padding:2px 0 3px 0;border-bottom:4px solid #6e1020;font-family:'Poppins',Arial,Helvetica,sans-serif;font-size:13px;line-height:17px;font-weight:800;color:#1a1a1a;">9H30</td>
               </tr>
               <tr>
-                <td align="left" class="sans" style="padding:3px 0;font-family:'Poppins',Arial,Helvetica,sans-serif;font-size:13px;line-height:17px;font-weight:700;color:#1a1a1a;">Soirée</td>
-                <td align="right" class="sans" style="padding:3px 0;font-family:'Poppins',Arial,Helvetica,sans-serif;font-size:13px;line-height:17px;font-weight:700;color:#1a1a1a;">18H30</td>
-              </tr>
-            </table>
-
-            <!-- QR code : coins bordeaux AUTOUR, zone blanche, rien par-dessus -->
-            <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:10px auto 4px auto;">
-              <tr>
-                <td width="14" height="14" style="width:14px;height:14px;border-top:3px solid #6e1020;border-left:3px solid #6e1020;font-size:1px;line-height:1px;">&nbsp;</td>
-                <td style="font-size:1px;line-height:1px;">&nbsp;</td>
-                <td width="14" height="14" style="width:14px;height:14px;border-top:3px solid #6e1020;border-right:3px solid #6e1020;font-size:1px;line-height:1px;">&nbsp;</td>
-              </tr>
-              <tr>
-                <td style="font-size:1px;line-height:1px;">&nbsp;</td>
-                <td align="center" bgcolor="#ffffff" style="padding:4px;background-color:#ffffff;">{{ qr_code }}</td>
-                <td style="font-size:1px;line-height:1px;">&nbsp;</td>
-              </tr>
-              <tr>
-                <td width="14" height="14" style="width:14px;height:14px;border-bottom:3px solid #6e1020;border-left:3px solid #6e1020;font-size:1px;line-height:1px;">&nbsp;</td>
-                <td style="font-size:1px;line-height:1px;">&nbsp;</td>
-                <td width="14" height="14" style="width:14px;height:14px;border-bottom:3px solid #6e1020;border-right:3px solid #6e1020;font-size:1px;line-height:1px;">&nbsp;</td>
+                <td align="left" class="sans" style="padding:4px 0 0 0;font-family:'Poppins',Arial,Helvetica,sans-serif;font-size:13px;line-height:17px;font-weight:800;color:#1a1a1a;">Soirée</td>
+                <td align="right" class="sans" style="padding:4px 0 0 0;font-family:'Poppins',Arial,Helvetica,sans-serif;font-size:13px;line-height:17px;font-weight:800;color:#1a1a1a;">18H30</td>
               </tr>
             </table>
 
-            <p class="sans" style="margin:2px 0 0 0;font-family:'Courier New',Courier,monospace;font-size:14px;line-height:19px;letter-spacing:1px;font-weight:700;color:#1a1a1a;">{{ code }}</p>
-            <p class="sans" style="margin:6px 0 0 0;font-family:'Poppins',Arial,Helvetica,sans-serif;font-size:13px;line-height:17px;font-weight:700;color:#6e1020;">{{ nom }}</p>
-            <p class="sans" style="margin:4px 0 0 0;font-family:'Poppins',Arial,Helvetica,sans-serif;font-size:10px;line-height:13px;color:#1a1a1a;">
-              Présenter le ticket muni du QR code<br>à l'entrée de la salle
+            <!-- QR code : équerres bordeaux AUTOUR, zone blanche, rien par-dessus -->
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:12px auto 6px auto;">
+              <tr>
+                <td width="16" height="16" style="width:16px;height:16px;border-top:4px solid #6e1020;border-left:4px solid #6e1020;font-size:1px;line-height:1px;">&nbsp;</td>
+                <td style="font-size:1px;line-height:1px;">&nbsp;</td>
+                <td width="16" height="16" style="width:16px;height:16px;border-top:4px solid #6e1020;border-right:4px solid #6e1020;font-size:1px;line-height:1px;">&nbsp;</td>
+              </tr>
+              <tr>
+                <td style="font-size:1px;line-height:1px;">&nbsp;</td>
+                <td align="center" bgcolor="#ffffff" style="background-color:#ffffff;">{{ qr_code }}</td>
+                <td style="font-size:1px;line-height:1px;">&nbsp;</td>
+              </tr>
+              <tr>
+                <td width="16" height="16" style="width:16px;height:16px;border-bottom:4px solid #6e1020;border-left:4px solid #6e1020;font-size:1px;line-height:1px;">&nbsp;</td>
+                <td style="font-size:1px;line-height:1px;">&nbsp;</td>
+                <td width="16" height="16" style="width:16px;height:16px;border-bottom:4px solid #6e1020;border-right:4px solid #6e1020;font-size:1px;line-height:1px;">&nbsp;</td>
+              </tr>
+            </table>
+
+            <p class="sans" style="margin:0;font-family:'Poppins',Arial,Helvetica,sans-serif;font-size:10px;line-height:13px;color:#1a1a1a;">
+              Présenter le ticket<br>muni du QR code à l'entrée de la salle
             </p>
-            <p class="script" style="margin:6px 0 0 0;font-family:'Pinyon Script',Georgia,'Times New Roman',serif;font-size:16px;line-height:20px;color:#6e1020;">
+            <p class="sans" style="margin:6px 0 0 0;font-family:'Poppins',Arial,Helvetica,sans-serif;font-size:11px;line-height:15px;font-weight:700;color:#6e1020;">{{ nom }}</p>
+            <p style="margin:1px 0 0 0;font-family:'Courier New',Courier,monospace;font-size:11px;line-height:15px;letter-spacing:1px;color:#1a1a1a;">{{ code }}</p>
+            <p class="script" style="margin:8px 0 0 0;font-family:'Pinyon Script',Georgia,'Times New Roman',serif;font-size:12px;line-height:17px;white-space:nowrap;color:#6e1020;">
               Département des sciences numériques et techniques
             </p>
+          </td>
+        </tr>
+
+        <!-- Encoches du bas -->
+        <tr class="encoche">
+          <td width="40" height="22" valign="bottom" style="width:40px;height:22px;font-size:0;line-height:0;">
+            <div style="width:16px;height:16px;background-color:#6e1020;border-top-right-radius:16px;"></div>
+          </td>
+          <td width="310" valign="bottom" align="right" style="font-size:0;line-height:0;">
+            <div style="width:11px;height:11px;margin-left:auto;background-color:#6e1020;border-top-left-radius:11px;"></div>
+          </td>
+          <td width="250" valign="bottom" style="font-size:0;line-height:0;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+              <td align="left" valign="bottom" style="font-size:0;line-height:0;"><div style="width:11px;height:11px;background-color:#6e1020;border-top-right-radius:11px;"></div></td>
+              <td align="right" valign="bottom" style="font-size:0;line-height:0;"><div style="width:16px;height:16px;margin-left:auto;background-color:#6e1020;border-top-left-radius:16px;"></div></td>
+            </tr></table>
           </td>
         </tr>
       </table>
