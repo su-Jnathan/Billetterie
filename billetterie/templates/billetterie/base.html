@@ -18,7 +18,8 @@
     <div class="laterale-haut">
       <a href="{% url 'accueil' %}" class="marque">
         <span class="marque-titre">DSNT</span>
-        <span class="marque-logo">UIYA<small>Université internationale<br>de Yamoussoukro</small></span>
+        <img class="marque-logo" src="{% static 'billetterie/img/logo-sceau.png' %}" width="91" height="96"
+             alt="Sceau du Département des sciences numériques et techniques">
       </a>
       <button type="button" class="fermer-menu" id="fermer-menu" aria-label="Fermer le menu">{% include "billetterie/icone.html" with nom="fermer" %}</button>
     </div>
