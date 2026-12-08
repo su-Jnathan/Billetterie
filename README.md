@@ -119,7 +119,7 @@ ou remplacez `billetterie/templates/billetterie/mail/billet.html` et `billet.txt
   domaines Apple acceptés). Réimporter un fichier complété n'ajoute que les nouvelles adresses.
   Sans accès au DNS, l'import s'arrête sans rien enregistrer.
 - **Code** : 16 caractères tirés par `secrets` (≈ 79 bits), sans caractères ambigus. Le QR code ne contient que ce code.
-- **Envoi** : lancé automatiquement après chaque import qui ajoute des participants (ou par le bouton) ; tâche de fond django-q2, pause entre deux mails, statut « envoyé » posé après chaque mail.
+- **Envoi** : lancé automatiquement après chaque import s'il reste des billets « à envoyer » (ou par le bouton) ; tâche de fond django-q2, pause entre deux mails, statut « envoyé » posé après chaque mail.
   Limite Gmail calculée sur 24 h glissantes (journal) ; à la limite, arrêt propre puis reprise automatique.
 - **Rebonds** : lecture IMAP (lecture seule) toutes les 15 min, rapprochement par Message-ID ou adresse.
   « Envoyé » sans rebond depuis 24 h = « Reçu ».

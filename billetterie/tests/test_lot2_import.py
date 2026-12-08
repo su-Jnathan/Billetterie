@@ -179,6 +179,13 @@ class ImportTests(TestCase):
         self.assertEqual(sorted(m.to[0] for m in mail.outbox), ["alice@gmail.com", "bob@example.com"])
         self.assertFalse(Participant.objects.filter(statut_mail=Participant.StatutMail.A_ENVOYER).exists())
 
+    def test_reimport_sans_ajout_envoie_les_billets_en_attente(self, _dns):
+        """Un participant importé avant l'envoi automatique reçoit son billet au prochain import."""
+        Participant.objects.create(nom="Ancien", email="ancien@gmail.com")
+        self.client.force_login(self.gerant)
+        self.client.post(reverse("importer"), {"fichier": fichier_excel([("Ancien", "ancien@gmail.com")])})
+        self.assertEqual([m.to[0] for m in mail.outbox], ["ancien@gmail.com"])
+
     def test_envoi_automatique_desactivable(self, _dns):
         self.client.force_login(self.gerant)
         with override_settings(BILLETTERIE={**settings.BILLETTERIE, "ENVOI_AUTO_APRES_IMPORT": False}):

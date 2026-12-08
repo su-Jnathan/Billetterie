@@ -9,7 +9,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 
 from ..models import Import
 from ..permissions import gerant_requis
-from ..services.envoi import lancer_envoi
+from ..services.envoi import a_envoyer, lancer_envoi
 from ..services.excel import FichierInvalide, modele_vide
 from ..services.importation import importer_fichier
 from ..services.verification import VerificationImpossible
@@ -44,7 +44,8 @@ def importer(request):
                     request,
                     f"Import terminé : {imp.ajoutes} ajouté(s), {imp.ignores} ignoré(s), {imp.rejetes} rejeté(s).",
                 )
-                if imp.ajoutes and settings.BILLETTERIE["ENVOI_AUTO_APRES_IMPORT"]:
+                # Aussi quand l'import n'ajoute personne : les billets encore « à envoyer » partent.
+                if settings.BILLETTERIE["ENVOI_AUTO_APRES_IMPORT"] and a_envoyer().exists():
                     lance, message = lancer_envoi()
                     (messages.success if lance else messages.warning)(request, message)
                 return redirect("rapport_import", pk=imp.pk)

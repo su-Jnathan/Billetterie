@@ -15,7 +15,7 @@ Connectez-vous sur le site avec votre compte gérant. Le menu donne accès à **
 - **ignorés** : adresses déjà présentes (ou en double dans le fichier) ;
 - **rejetés** : avec le numéro de ligne et la raison (adresse mal formée, domaine inexistant comme `gmial.com`…).
 
-**Les billets partent automatiquement** dès la fin de l'import, vers chaque nouveau participant : pas besoin de cliquer sur « Envoyer les billets » (suivez la progression sur la page **Envoi**). Faites donc le mail de test (étape 3) **avant** le premier import.
+**Les billets partent automatiquement** dès la fin de l'import, vers chaque participant qui n'a pas encore le sien : pas besoin de cliquer sur « Envoyer les billets » (suivez la progression sur la page **Envoi**). Faites donc le mail de test (étape 3) **avant** le premier import.
 
 Corrigez les lignes rejetées dans Excel puis réimportez : seuls les nouveaux participants reçoivent un billet. Si le message « Impossible de vérifier les domaines » s'affiche, la connexion Internet du serveur est coupée : rien n'a été importé, réessayez plus tard.
 
