@@ -223,6 +223,77 @@ class ImportTests(TestCase):
         self.assertEqual(Participant.objects.count(), 0)
 
 
+@mock.patch("billetterie.services.verification.resoudre_mx", side_effect=faux_dns)
+class AjoutManuelTests(TestCase):
+    """Ajout d'un participant à la main, en plus du fichier Excel."""
+
+    def setUp(self):
+        creer_roles()
+        self.gerant = creer_gerant()
+        self.client.force_login(self.gerant)
+
+    def ajouter(self, nom, email, **kw):
+        return self.client.post(reverse("ajout_manuel"), {"nom": nom, "email": email}, follow=True, **kw)
+
+    def test_formulaire_sur_la_page_import(self, _dns):
+        r = self.client.get(reverse("importer"))
+        self.assertContains(r, 'action="%s"' % reverse("ajout_manuel"))
+        self.assertContains(r, "Ajouter un participant")
+
+    def test_ajout_valide_journal_et_billet_envoye(self, _dns):
+        r = self.ajouter("  Awa   Koné ", " Awa@Gmail.com ")
+        p = Participant.objects.get()
+        self.assertEqual((p.nom, p.email), ("Awa Koné", "awa@gmail.com"))
+        self.assertContains(r, "Awa Koné (awa@gmail.com) a été ajouté.")
+        j = Journal.objects.get(action=Journal.Action.AJOUT)
+        self.assertEqual((j.participant, j.utilisateur), (p, self.gerant))
+        # Le billet part tout de suite, comme après un import
+        self.assertEqual([m.to[0] for m in mail.outbox], ["awa@gmail.com"])
+        p.refresh_from_db()
+        self.assertNotEqual(p.statut_mail, Participant.StatutMail.A_ENVOYER)
+
+    def test_adresse_deja_inscrite_refusee(self, _dns):
+        Participant.objects.create(nom="Awa", email="awa@gmail.com")
+        r = self.ajouter("Autre", "AWA@gmail.com")
+        self.assertContains(r, "awa@gmail.com est déjà inscrit (au nom de Awa).")
+        self.assertEqual(Participant.objects.count(), 1)
+        self.assertEqual(mail.outbox, [])
+
+    def test_adresse_invalide_refusee_et_saisie_conservee(self, _dns):
+        for email, raison in (("denis@gmial.com", "domaine inexistant (gmial.com)"),
+                              ("denis.gmail.com", "pas de @"),
+                              ("denis@sansmx.fr", "pas de serveur de messagerie")):
+            r = self.ajouter("Denis", email)
+            self.assertContains(r, raison)
+            self.assertContains(r, f'value="{email}"')
+        self.assertEqual(Participant.objects.count(), 0)
+        self.assertFalse(Journal.objects.filter(action=Journal.Action.AJOUT).exists())
+
+    def test_nom_obligatoire(self, _dns):
+        r = self.ajouter("   ", "a@gmail.com")
+        self.assertContains(r, "Ce champ est obligatoire.")
+        self.assertEqual(Participant.objects.count(), 0)
+
+    def test_hors_ligne_rien_enregistre(self, dns):
+        dns.side_effect = dns_hors_ligne
+        r = self.ajouter("A", "a@gmail.com")
+        self.assertContains(r, "pas de connexion")
+        self.assertEqual(Participant.objects.count(), 0)
+
+    def test_sans_envoi_automatique_le_billet_attend(self, _dns):
+        with override_settings(BILLETTERIE={**settings.BILLETTERIE, "ENVOI_AUTO_APRES_IMPORT": False}):
+            self.ajouter("A", "a@gmail.com")
+        self.assertEqual(mail.outbox, [])
+        self.assertEqual(Participant.objects.get().statut_mail, Participant.StatutMail.A_ENVOYER)
+
+    def test_reserve_au_gerant_et_en_post(self, _dns):
+        self.assertEqual(self.client.get(reverse("ajout_manuel")).status_code, 405)
+        self.client.force_login(creer_controleur())
+        r = self.client.post(reverse("ajout_manuel"), {"nom": "A", "email": "a@gmail.com"})
+        self.assertEqual(r.status_code, 403)
+        self.assertEqual(Participant.objects.count(), 0)
+
+
 class VerificateurTests(TestCase):
     @mock.patch("billetterie.services.verification.resoudre_mx", side_effect=faux_dns)
     def test_normalisation(self, _dns):

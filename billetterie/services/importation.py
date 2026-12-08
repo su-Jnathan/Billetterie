@@ -1,4 +1,4 @@
-"""F1 – Import du fichier Excel des participants.
+"""F1 – Import du fichier Excel des participants, et ajout manuel d'un participant.
 
 Ordre des opérations :
 1. lecture du fichier (colonnes Nom / Email) ;
@@ -98,3 +98,29 @@ def importer_fichier(fichier, utilisateur):
         )
 
     return ResultatImport(import_=imp, rejets=rejets, ignores=ignores)
+
+
+class AjoutRefuse(Exception):
+    """Ajout manuel refusé (nom manquant, adresse invalide ou déjà inscrite) : message pour le gérant."""
+
+
+def ajouter_participant(nom, email_brut, utilisateur):
+    """Ajoute un participant à la main, avec les mêmes contrôles qu'une ligne du fichier Excel.
+
+    Lève AjoutRefuse, ou VerificationImpossible (pas de connexion), sans rien enregistrer.
+    """
+    nom = " ".join((nom or "").split())[:200]
+    if not nom:
+        raise AjoutRefuse("Le nom est obligatoire.")
+    verificateur = VerificateurEmails()
+    verificateur.verifier_connexion()
+    email, raison = verificateur.verifier(email_brut)
+    if raison:
+        raise AjoutRefuse(f"Adresse refusée : {raison}.")
+    with transaction.atomic():
+        participant, cree = Participant.objects.get_or_create(email=email, defaults={"nom": nom})
+        if not cree:
+            raise AjoutRefuse(f"{email} est déjà inscrit (au nom de {participant.nom}).")
+        journaliser(Journal.Action.AJOUT, participant=participant, utilisateur=utilisateur,
+                    detail=f"{nom} <{email}>")
+    return participant

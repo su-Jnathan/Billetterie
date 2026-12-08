@@ -1,4 +1,4 @@
-"""F1 – Page « Importer » (gérant uniquement)."""
+"""F1 – Page « Importer » : fichier Excel ou ajout manuel (gérant uniquement)."""
 import re
 
 from django import forms
@@ -6,12 +6,13 @@ from django.conf import settings
 from django.contrib import messages
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_POST
 
 from ..models import Import
 from ..permissions import gerant_requis
 from ..services.envoi import a_envoyer, lancer_envoi
 from ..services.excel import FichierInvalide, modele_vide
-from ..services.importation import importer_fichier
+from ..services.importation import AjoutRefuse, ajouter_participant, importer_fichier
 from ..services.verification import VerificationImpossible
 
 TAILLE_MAX = 10 * 1024 * 1024  # 10 Mo : largement assez pour quelques milliers de lignes
@@ -27,6 +28,28 @@ class FormulaireImport(forms.Form):
         if f.size > TAILLE_MAX:
             raise forms.ValidationError("Fichier trop volumineux (10 Mo maximum).")
         return f
+
+
+class FormulaireAjout(forms.Form):
+    nom = forms.CharField(label="Nom", max_length=200)
+    email = forms.CharField(label="Email", max_length=254)
+
+
+def _envoi_automatique(request):
+    """Lance l'envoi des billets « à envoyer » si l'envoi automatique est activé."""
+    if settings.BILLETTERIE["ENVOI_AUTO_APRES_IMPORT"] and a_envoyer().exists():
+        lance, message = lancer_envoi()
+        (messages.success if lance else messages.warning)(request, message)
+
+
+def _page(request, form=None, form_ajout=None):
+    derniers = Import.objects.select_related("importe_par")[:10]
+    return render(request, "billetterie/importer.html", {
+        "form": form or FormulaireImport(),
+        "form_ajout": form_ajout or FormulaireAjout(),
+        "derniers": derniers,
+        "envoi_auto": settings.BILLETTERIE["ENVOI_AUTO_APRES_IMPORT"],
+    })
 
 
 @gerant_requis
@@ -45,15 +68,27 @@ def importer(request):
                     f"Import terminé : {imp.ajoutes} ajouté(s), {imp.ignores} ignoré(s), {imp.rejetes} rejeté(s).",
                 )
                 # Aussi quand l'import n'ajoute personne : les billets encore « à envoyer » partent.
-                if settings.BILLETTERIE["ENVOI_AUTO_APRES_IMPORT"] and a_envoyer().exists():
-                    lance, message = lancer_envoi()
-                    (messages.success if lance else messages.warning)(request, message)
+                _envoi_automatique(request)
                 return redirect("rapport_import", pk=imp.pk)
     else:
         form = FormulaireImport()
+    return _page(request, form=form)
 
-    derniers = Import.objects.select_related("importe_par")[:10]
-    return render(request, "billetterie/importer.html", {"form": form, "derniers": derniers})
+
+@gerant_requis
+@require_POST
+def ajouter(request):
+    form = FormulaireAjout(request.POST)
+    if form.is_valid():
+        try:
+            participant = ajouter_participant(form.cleaned_data["nom"], form.cleaned_data["email"], request.user)
+        except (AjoutRefuse, VerificationImpossible) as e:
+            form.add_error(None, str(e))
+        else:
+            messages.success(request, f"{participant.nom} ({participant.email}) a été ajouté.")
+            _envoi_automatique(request)
+            return redirect("importer")
+    return _page(request, form_ajout=form)
 
 
 RE_LIGNE_RAPPORT = re.compile(r"^Ligne (\d+) : (.*)$")

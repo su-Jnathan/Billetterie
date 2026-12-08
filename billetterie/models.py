@@ -134,6 +134,7 @@ class Participant(models.Model):
 class Journal(models.Model):
     class Action(models.TextChoices):
         IMPORT = "import", "Import"
+        AJOUT = "ajout", "Ajout manuel"
         ENVOI = "envoi", "Envoi"
         ENVOI_ECHEC = "envoi_echec", "Échec d'envoi"
         ENVOI_TEST = "envoi_test", "Envoi de test"

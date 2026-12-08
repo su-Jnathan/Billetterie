@@ -19,6 +19,12 @@ Connectez-vous sur le site avec votre compte gérant. Le menu donne accès à **
 
 Corrigez les lignes rejetées dans Excel puis réimportez : seuls les nouveaux participants reçoivent un billet. Si le message « Impossible de vérifier les domaines » s'affiche, la connexion Internet du serveur est coupée : rien n'a été importé, réessayez plus tard.
 
+### Ajouter une personne à la main
+
+Pour une inscription de dernière minute, sans repasser par Excel : page **Importer**, carte **Ajouter un participant**
+(nom et email). L'adresse est vérifiée comme dans le fichier ; une adresse déjà inscrite est refusée. Le billet part
+aussitôt. Si vous réimportez ensuite un fichier contenant cette personne, elle est simplement ignorée.
+
 ## 3. Vérifier et tester le mail
 
 Page **Envoi** :

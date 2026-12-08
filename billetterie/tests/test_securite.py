@@ -24,7 +24,7 @@ PAGES_GERANT = [
     "envoi", "apercu_mail", "progression_envoi",
 ]
 # Actions du gérant (POST uniquement)
-ACTIONS_GERANT = ["envoyer_test", "lancer_envoi", "arreter_envoi"]
+ACTIONS_GERANT = ["envoyer_test", "lancer_envoi", "arreter_envoi", "ajout_manuel"]
 
 
 class ControleAcces(TestCase):

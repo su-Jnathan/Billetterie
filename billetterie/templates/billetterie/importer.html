@@ -16,6 +16,23 @@
       La vérification des domaines prend quelques secondes par centaine d'adresses.</p>
   </form>
 
+  <form method="post" action="{% url 'ajout_manuel' %}" class="carte" id="ajout-manuel">
+    <h2>Ajouter un participant</h2>
+    {% csrf_token %}
+    {{ form_ajout.non_field_errors }}
+    <label for="id_nom">Nom</label>
+    <input type="text" name="nom" id="id_nom" maxlength="200" required autocomplete="off"
+           value="{{ form_ajout.nom.value|default:'' }}">
+    {{ form_ajout.nom.errors }}
+    <label for="id_email">Email</label>
+    <input type="email" name="email" id="id_email" maxlength="254" required autocomplete="off"
+           value="{{ form_ajout.email.value|default:'' }}">
+    {{ form_ajout.email.errors }}
+    <button type="submit">Ajouter</button>
+    <p class="aide">Pour une inscription de dernière minute. L'adresse est vérifiée comme dans le fichier Excel
+      et {% if envoi_auto %}le billet part tout de suite{% else %}le billet partira avec « Envoyer les billets »{% endif %}.</p>
+  </form>
+
   <section class="carte">
     <h2>Derniers imports</h2>
     {% if derniers %}

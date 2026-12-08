@@ -12,6 +12,7 @@ urlpatterns = [
     path("suivi/", suivi.suivi, name="suivi"),
     path("suivi/export.xlsx", suivi.exporter, name="exporter"),
     path("importer/", importer.importer, name="importer"),
+    path("importer/ajouter/", importer.ajouter, name="ajout_manuel"),
     path("importer/modele.xlsx", importer.telecharger_modele, name="modele_import"),
     path("importer/<int:pk>/", importer.rapport_import, name="rapport_import"),
     path("envoi/", envoi.envoi, name="envoi"),

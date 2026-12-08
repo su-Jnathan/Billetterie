@@ -116,6 +116,7 @@ ou remplacez `billetterie/templates/billetterie/mail/billet.html` et `billet.txt
 
 ## Fonctionnement
 
+- **Ajout manuel** (page Importer) : un participant à la fois, mêmes vérifications que l'import, adresse déjà inscrite refusée, inscrit au Journal (« Ajout manuel »).
 - **Import** : colonnes Nom / Email (casse et espaces ignorés). Adresses vérifiées (format + serveur de messagerie MX ;
   domaines Apple acceptés). Réimporter un fichier complété n'ajoute que les nouvelles adresses.
   Sans accès au DNS, l'import s'arrête sans rien enregistrer.
