@@ -290,3 +290,13 @@ class ErreursSansFuite(TestCase):
         self.assertEqual(r.status_code, 404)
         self.assertNotContains(r, "urlpatterns", status_code=404)
         self.assertNotContains(r, "Traceback", status_code=404)
+
+
+class MotsDePasse(TestCase):
+    def test_moins_de_12_caracteres_refuse(self):
+        from django.contrib.auth.password_validation import validate_password
+        from django.core.exceptions import ValidationError
+
+        with self.assertRaises(ValidationError):
+            validate_password("Kq7#vLp2x!")  # 10 caractères
+        validate_password("Kq7#vLp2x!Rt9w")  # 14 caractères : accepté

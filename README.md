@@ -132,9 +132,12 @@ ou remplacez `billetterie/templates/billetterie/mail/billet.html` et `billet.txt
 - **Accès** : chaque page vérifie le rôle (`permissions.py`) ; le contrôleur n'a que le scan, un compte sans rôle n'a rien.
 - **Connexion** (`/connexion/` et `/admin/login/`, `billetterie/securite.py`) : 5 échecs pour un identifiant depuis
   une même adresse IP en 15 min, ou 20 échecs depuis une même adresse, bloquent cette adresse 15 min. Les échecs sont
-  inscrits au Journal (« Connexion refusée », avec l'adresse IP). Nginx limite en plus ces pages à 10 requêtes/min par IP.
+  inscrits au Journal (« Connexion refusée », avec l'adresse IP). Nginx limite en plus ces pages à 10 requêtes/min par IP,
+  et la page publique `/invitation/` à 30 requêtes/min par IP. Mots de passe de 12 caractères minimum.
 - **En-têtes** : Content-Security-Policy (`script-src 'self'` : aucun script en ligne ni externe), X-Frame-Options,
-  nosniff, HSTS, cookies `Secure` + `HttpOnly` en production. L'aperçu du mail interdit tout script.
+  nosniff, HSTS, cookies `Secure` + `HttpOnly` en production. L'aperçu du mail interdit tout script. Ces en-têtes
+  viennent de Django ; Nginx ne les pose que sur `/static/` (sinon ils seraient en double, et `same-origin`
+  annulerait le `no-referrer` de la page d'invitation).
 - **Entrées** : formulaires protégés par CSRF, noms échappés partout (pages, mail, JSON lu en `textContent`),
   export Excel sans formule possible (un nom « =… » reste du texte), import limité à 10 Mo et 20 000 lignes,
   redirections internes uniquement.
